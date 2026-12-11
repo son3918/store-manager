@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>우리 매장 관리 V13</title>
+<style>
+:root{--green:#247a55;--green2:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
+.app{max-width:760px;margin:auto;min-height:100vh;background:#fff;padding-bottom:88px}
+header{padding:22px 20px 15px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(12px);z-index:5}
+.brand{font-size:12px;color:var(--green);font-weight:800;letter-spacing:.08em}.headrow{display:flex;align-items:center;justify-content:space-between;margin-top:5px}h1{font-size:23px;margin:0;font-weight:800}.today{font-size:12px;color:var(--muted)}
+main{padding:18px 16px}.panel{border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;background:white;box-shadow:0 3px 14px #20352a08}
+.hero{background:linear-gradient(135deg,#f0f8f3,#fbfdfb);border-color:#e1eee5}
+.eyebrow{font-size:12px;color:var(--muted);font-weight:600}.clock{font-size:31px;font-weight:800;letter-spacing:-1px;margin:5px 0 2px}.date{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+label{display:block;font-size:12px;color:#657169;margin:12px 0 6px;font-weight:700}
+input,select,textarea{width:100%;border:1px solid #dfe7e1;border-radius:11px;padding:12px;font-size:15px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #247a5515}
+button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:750;cursor:pointer}
+.primary{background:var(--green);color:white}.soft{background:var(--green2);color:var(--green)}.plain{background:#f2f5f3;color:#39443d}.danger{background:#fff0f0;color:var(--red)}
+.action{flex:1;padding:17px 10px;font-size:16px}.action small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:4px}
+.section-title{font-size:16px;font-weight:800;margin:2px 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:150px;background:transparent;color:#7b857e;padding:8px 2px;font-size:11px;border-radius:10px}
+.tabs button.active{color:var(--green);background:var(--green2)}
+.tabs .ico{font-size:19px;display:block;margin-bottom:3px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f7f9f7;border-radius:13px;padding:12px}.stat b{display:block;font-size:20px;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}
+.pill{font-size:11px;border-radius:30px;padding:5px 8px;background:var(--green2);color:var(--green);font-weight:700}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.grid2>div{min-width:0;display:flex;flex-direction:column}.grid2>div>label{min-height:18px;margin:12px 0 6px;line-height:18px}.grid2>div>input,.grid2>div>select{height:46px;min-width:0}
+.hidden{display:none!important}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.monthnav strong{font-size:17px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:470px}th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:700;background:#fafcfa}
+.notice{background:#f7f9f7;border-radius:12px;padding:12px;font-size:12px;color:#647068;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+
+
+.face-box{margin:14px 0 12px;padding:16px 12px;border:1px solid #dcebe2;border-radius:16px;background:linear-gradient(145deg,#f4faf6,#f9fcfa);text-align:center}
+.face-stage{width:min(100%,260px);height:230px;margin:8px auto 12px;border:2px solid #b9d9c7;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;background:#14231f;box-shadow:0 0 0 7px #247a5508}
+.face-stage video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.face-placeholder{color:#9ab8a8;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px}
+.face-placeholder svg{width:58px;height:58px;stroke:#8cc9a8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.face-stage:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:#52f2a4;opacity:0;box-shadow:0 0 9px #36a879;pointer-events:none}
+.face-stage.scanning{border-color:#2a9b69;box-shadow:0 0 0 7px #247a5510,0 0 22px #36a87935}
+.face-stage.scanning:after{opacity:1;animation:scanline 1.1s ease-in-out infinite}
+@keyframes scanline{0%{transform:translateY(-35px)}50%{transform:translateY(35px)}100%{transform:translateY(-35px)}}
+.face-status{font-size:13px;font-weight:750;color:#247a55;min-height:20px}
+.face-sub{font-size:11px;color:#7c8780;margin-top:4px}
+.face-start{width:100%;margin-top:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calhead{text-align:center;font-size:11px;color:var(--muted);padding:7px 0;font-weight:700}
+.calday{min-height:54px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:7px 3px;text-align:center;color:var(--ink);position:relative}
+.calday .num{font-size:13px;font-weight:700}.calday.weekend,.calday.holiday{color:var(--red)}.calday.weekend .num,.calday.holiday .num{color:var(--red)}.calhead.weekend{color:var(--red)}
+.calday .dot{width:5px;height:5px;border-radius:50%;background:var(--green);display:block;margin:5px auto 0}
+.calday.selected{background:var(--green2);border:1.5px solid var(--green);color:var(--green)}
+.calday.today .num{text-decoration:underline;text-underline-offset:3px}
+.calday.emptyday{border:0;background:transparent;pointer-events:none}
+@media(min-width:600px){main{padding:24px}.panel{padding:20px}.tabs{left:calc(50% - 380px);right:calc(50% - 380px);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">STORE MANAGER · V13</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
+<main>
+<section id="homePage">
+ <div class="panel hero">
+  <div class="row between"><div><div class="eyebrow">현재 시간</div><div class="clock" id="clock">--:--:--</div><div class="date" id="fullDate"></div></div><span class="pill">매장 운영</span></div>
+  <div class="face-box">
+   <div class="eyebrow">SMART FACE CHECK</div>
+   <div class="face-stage" id="faceStage">
+    <div class="face-placeholder" id="facePlaceholder"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 23v-7a4 4 0 0 1 4-4h7M41 12h7a4 4 0 0 1 4 4v7M52 41v7a4 4 0 0 1-4 4h-7M23 52h-7a4 4 0 0 1-4-4v-7"/><circle cx="32" cy="27" r="9"/><path d="M17 49c2-8 8-12 15-12s13 4 15 12"/></svg><span>카메라 대기 중</span></div>
+    <video id="faceVideo" autoplay muted playsinline></video>
+   </div>
+   <div class="face-status" id="faceStatus">얼굴 스캔 대기 중</div>
+   <div class="face-sub" id="faceSub">아래에서 직원을 선택한 뒤 스캔을 시작해줘.</div>
+   <button class="primary face-start" id="faceScanButton" onclick="startFaceScan()">카메라 켜고 스캔하기</button>
+  </div>
+  <label for="punchStaff">직원 선택</label><select id="punchStaff" onchange="resetFaceScan()"></select>
+  <div class="row" style="margin-top:12px"><button class="primary action" onclick="punch('출근')">출근하기<small>현재 시간 기록</small></button><button class="soft action" onclick="punch('퇴근')">퇴근하기<small>현재 시간 기록</small></button></div>
+  <div id="punchMessage" class="small muted" style="margin-top:10px"></div>
+ </div>
+ <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
+ <div class="panel"><div class="row between"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance"></div></div>
+ <div class="panel"><div class="row between"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
+</section>
+
+<section id="attendancePage" class="hidden">
+ <div class="panel"><div class="section-title">출퇴근 기록</div><div class="row"><div class="grow"><label>조회 월</label><input type="month" id="attMonth"></div><div class="grow"><label>직원</label><select id="attStaff"><option value="">전체 직원</option></select></div></div><div id="attendanceTable" class="tablewrap" style="margin-top:12px"></div></div>
+ <div class="panel" id="staffAdminPanel"><div class="section-title">직원 관리 · 사장 전용</div><div class="grid2"><div><label>직원 이름</label><input id="newStaff" placeholder="이름 입력"></div><div><label>시급(원)</label><input id="newWage" type="number" min="0" placeholder="예: 12000"></div></div><button class="primary" style="width:100%;margin-top:12px" onclick="addStaff()">직원 추가</button><div id="staffList" style="margin-top:10px"></div></div>
+</section>
+
+<section id="bookingPage" class="hidden">
+ <div class="panel"><div class="section-title">예약 등록</div><div class="grid2"><div><label>예약 날짜</label><input type="date" id="bDate"></div><div><label>예약 시간</label><input type="text" id="bTime" value="오후 12:00" placeholder="시간 선택" readonly onclick="openTimePicker()" style="cursor:pointer"></div></div>
+ <div class="grid2"><div><label>메뉴</label><input id="bName" placeholder="예약 메뉴"></div><div><label>예약 인원 (선택)</label><input id="bPeople" type="number" min="1" placeholder="인원수 입력"></div></div>
+ <div class="grid2"><div><label>휴대폰 번호</label><input id="bPhone" type="tel" inputmode="numeric" maxlength="13" value="010-" placeholder="010-0000-0000" onfocus="if(!this.value)this.value='010-'" oninput="formatBookingPhone(this)"></div><div><label>일반 전화번호</label><input id="bLandline" type="tel" inputmode="numeric" maxlength="13" placeholder="02-000-0000 또는 031-000-0000" oninput="formatLandline(this)"></div></div>
+ <div id="customerStatus" class="notice" style="margin-top:10px">전화번호를 입력하면 고객 구분을 확인할 수 있어.</div>
+ <div class="row" style="margin-top:8px;gap:8px"><button class="soft small" onclick="setCustomerStatus('regular')">단골 등록/해제</button><button class="danger small" onclick="setCustomerStatus('blacklist')">블랙리스트 등록/해제</button></div>
+ <div class="grid2"><div><label>메모</label><input id="bMemo" placeholder="요청사항 등"></div><div></div></div>
+ <button id="bookingSaveButton" class="primary" style="width:100%;margin-top:14px" onclick="addBooking()">예약 저장</button><button id="bookingCancelEdit" class="plain hidden" style="width:100%;margin-top:8px" onclick="cancelBookingEdit()">수정 취소</button></div>
+ <div class="panel">
+  <div class="row between"><div class="section-title">예약 달력</div><div class="row"><button class="plain" onclick="shiftBookingMonth(-1)">‹</button><button class="plain" onclick="shiftBookingMonth(1)">›</button></div></div>
+  <div class="monthnav"><strong id="bookingMonthLabel"></strong><button class="soft small" onclick="selectBookingDate(nowKey())">오늘</button></div>
+  <div id="bookingCalendar"></div>
+  <div class="small muted" style="margin-top:9px">날짜를 누르면 해당 날짜의 예약을 아래에서 확인할 수 있어. 초록색 점은 예약이 있는 날이야.</div>
+ </div>
+ <div class="panel"><div class="row between"><div class="section-title" id="bookingListTitle">선택 날짜 예약</div><button class="plain small" onclick="showPage('booking');$('bDate').value=selectedBookingDate">선택 날짜에 예약 추가</button></div><div id="bookingList"></div></div>
+</section>
+
+<section id="customersPage" class="hidden">
+ <div class="panel">
+  <div class="row between"><div class="section-title">고객 관리 · 사장 전용</div><span class="pill">예약 연동</span></div>
+  <div class="notice">전화번호를 기준으로 예약 내역과 연결돼. 고객 이름은 예약 메뉴명과 구분하기 위해 별도 고객명으로 관리할 수 있어.</div>
+  <div class="grid2"><div><label>고객 이름</label><input id="cName" placeholder="고객 이름 (선택)"></div><div><label>전화번호</label><input id="cPhone" placeholder="010 또는 지역번호" inputmode="numeric" oninput="formatCustomerPhone(this)"></div></div>
+  <label>고객 구분</label><select id="cStatus"><option value="regular">단골 고객</option><option value="blacklist">블랙리스트</option></select>
+  <label>메모 / 등록 사유</label><input id="cMemo" placeholder="선호 메뉴, 응대 참고사항 등">
+  <button class="primary" style="width:100%;margin-top:12px" onclick="saveCustomerFromPage()">고객 등록 / 정보 수정</button>
+ </div>
+ <div class="panel"><div class="row between"><div class="section-title">단골 고객 목록</div><span class="pill" id="regularCount">0명</span></div><div id="regularCustomerList"></div></div>
+ <div class="panel"><div class="row between"><div class="section-title">블랙리스트 목록</div><span class="pill" id="blacklistCount">0명</span></div><div id="blacklistCustomerList"></div></div>
+</section>
+
+<section id="schedulePage" class="hidden">
+ <div class="panel"><div class="section-title">월별 근무 기록</div><div class="notice">출퇴근 버튼으로 기록된 시간을 직원별·날짜별로 확인할 수 있어. 정식 교대 근무표 편집 기능은 다음 버전에 추가할 수 있어.</div><div class="monthnav" style="margin-top:16px"><button class="plain" onclick="shiftSchedule(-1)">‹ 이전</button><strong id="scheduleMonth"></strong><button class="plain" onclick="shiftSchedule(1)">다음 ›</button></div><div id="scheduleTable" class="tablewrap"></div></div>
+</section>
+
+<section id="payPage" class="hidden">
+ <div class="panel"><div class="section-title">급여 계산 · 사장 전용</div><label>정산 월</label><input type="month" id="payMonth" onchange="renderPay()"><div id="payContent" style="margin-top:14px"></div></div>
+ <div class="notice">현재 계산은 기록된 출근·퇴근 시간과 등록한 시급을 기준으로 한 단순 예상액이야. 휴게시간, 주휴수당, 세금 및 각종 수당은 아직 반영하지 않아.</div>
+</section>
+
+<section id="settingsPage" class="hidden">
+ <div class="panel"><div class="section-title">데이터 백업 및 복원 · 사장 전용</div><p class="small muted">예약·출퇴근·직원 정보를 파일로 백업할 수 있어. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해줘.</p><button class="primary" style="width:100%" onclick="backupData()">백업 파일 내려받기</button><label>백업 파일 불러오기</label><input type="file" id="restoreFile" accept="application/json" onchange="restoreData(event)"></div>
+ <div class="panel"><div class="section-title">사장 비밀번호 변경</div><label>새 비밀번호 4~12자리</label><input id="newAdminPin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="새 관리자 비밀번호"><button class="primary" style="width:100%;margin-top:10px" onclick="changeAdminPin()">비밀번호 변경</button><div class="small muted" style="margin-top:8px">처음 비밀번호는 2468이야. 꼭 변경해줘.</div></div>
+ <div class="panel"><div class="section-title">사용 안내</div><div class="notice">이 시제품은 현재 브라우저 내부에 데이터를 저장해. 관리자 비밀번호는 화면 접근을 가리는 기본 잠금이며, 전문 보안 저장소가 아니므로 실제 급여·개인정보 보호를 완전히 보장하지 않아. 브라우저 데이터 삭제 시 기록이 사라질 수 있으니 주기적으로 백업해줘. 얼굴을 직원별로 식별하는 기능과 생체정보 보호·위조 방지는 별도 인증 모듈 연결이 필요해.</div></div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>홈</button>
+<button data-page="attendance" onclick="openAdminPage('attendance')"><span class="ico">◷</span>출퇴근</button>
+<button data-page="booking" onclick="showPage('booking')"><span class="ico">▣</span>예약</button>
+<button data-page="customers" onclick="openAdminPage('customers')"><span class="ico">♙</span>고객</button>
+<button data-page="schedule" onclick="openAdminPage('schedule')"><span class="ico">▦</span>근무표</button>
+<button data-page="pay" onclick="openAdminPage('pay')"><span class="ico">₩</span>급여</button>
+<button data-page="settings" onclick="openAdminPage('settings')"><span class="ico">⚙</span>설정</button>
+</nav>
+</div>
+<div id="timePicker" class="time-modal hidden" role="dialog" aria-modal="true" aria-label="예약 시간 선택">
+ <div class="time-card"><div class="time-title">예약 시간 선택</div>
+  <div class="time-controls"><div><label>오전 / 오후</label><select id="tpPeriod"><option value="AM">오전</option><option value="PM" selected>오후</option></select></div><div><label>시</label><select id="tpHour"></select></div><div><label>분</label><select id="tpMinute"></select></div></div>
+  <div class="time-preview" id="tpPreview">오후 12:00</div>
+  <div class="time-actions"><button class="plain" type="button" onclick="closeTimePicker()">취소</button><button class="primary" type="button" onclick="applyTimePicker()">확인</button></div>
+ </div>
+</div>
+<style>
+.time-modal{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}.time-modal.hidden{display:none!important}.time-card{width:min(430px,100%);background:#fff;border-radius:20px;padding:22px;box-shadow:0 15px 50px #0003}.time-title{font-size:18px;font-weight:800;margin-bottom:18px}.time-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.time-controls label{margin:0 0 7px}.time-controls select{font-size:18px;padding:13px 8px;text-align:center}.time-preview{text-align:center;font-size:27px;font-weight:800;color:var(--green);padding:22px 0 16px}.time-actions{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line);padding-top:14px}.time-actions button{min-width:92px}
+</style>
+<script>
+const KEY='storeManagerV1';
+let data={staff:[{id:1,name:'직원 1',wage:12000},{id:2,name:'직원 2',wage:12000},{id:3,name:'직원 3',wage:12000},{id:4,name:'직원 4',wage:12000},{id:5,name:'직원 5',wage:12000}],punches:[],bookings:[],customers:[]};
+try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&Array.isArray(parsed.staff)&&Array.isArray(parsed.punches)&&Array.isArray(parsed.bookings))data=parsed;}}catch(e){}
+if(!Array.isArray(data.customers))data.customers=[];
+while(data.staff.length<5){const n=data.staff.length+1;data.staff.push({id:Date.now()+n,name:'직원 '+n,wage:12000});}
+let adminUnlocked=false;let adminTimer=null;const ADMIN_KEY='storeManagerAdminPin';
+let scheduleDate=new Date();
+let bookingMonth=new Date();
+let selectedBookingDate='';
+let editingBookingId=null;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const nowKey=()=>dateKey(new Date());
+selectedBookingDate=nowKey();
+const money=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();}
+function timeLabel(iso){return new Date(iso).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});}
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ko-KR',{hour12:false});$('fullDate').textContent=d.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});$('headerDate').textContent=d.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'});}
+function isAdminPage(page){return ['attendance','schedule','pay','settings','customers'].includes(page);}
+function openAdminPage(page){if(!adminUnlocked){const pin=prompt('사장 비밀번호를 입력해줘.');if(pin===null)return;const saved=localStorage.getItem(ADMIN_KEY)||'2468';if(pin!==saved){alert('비밀번호가 맞지 않아.');return;}unlockAdmin();}showPage(page);}
+function unlockAdmin(){adminUnlocked=true;$('adminButton').textContent='사장 로그아웃';if(adminTimer)clearTimeout(adminTimer);adminTimer=setTimeout(lockAdmin,5*60*1000);renderStaff();}
+function lockAdmin(){adminUnlocked=false;if(adminTimer)clearTimeout(adminTimer);$('adminButton').textContent='사장 로그인';showPage('home');renderStaff();}
+function adminAction(){if(adminUnlocked){lockAdmin();return;}const pin=prompt('사장 비밀번호를 입력해줘.');if(pin===null)return;if(pin!==(localStorage.getItem(ADMIN_KEY)||'2468')){alert('비밀번호가 맞지 않아.');return;}unlockAdmin();showPage('attendance');alert('사장 모드야. 직원 관리와 시급 설정을 여기서 할 수 있어.');}
+function changeAdminPin(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const pin=$('newAdminPin').value.trim();if(!/^\d{4,12}$/.test(pin)){alert('숫자 4~12자리로 입력해줘.');return;}localStorage.setItem(ADMIN_KEY,pin);$('newAdminPin').value='';alert('사장 비밀번호를 변경했어.');}
+function showPage(page){if(page!=='home')stopFaceCamera();if(isAdminPage(page)&&!adminUnlocked){openAdminPage(page);return;}document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page+'Page').classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));renderAll();if(adminUnlocked&&adminTimer){clearTimeout(adminTimer);adminTimer=setTimeout(lockAdmin,5*60*1000);}}
+function renderStaff(){const opts=data.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('punchStaff').innerHTML=opts||'<option value="">직원 없음</option>';$('attStaff').innerHTML='<option value="">전체 직원</option>'+opts;$('staffList').innerHTML=data.staff.map(s=>`<div class="item row between"><div><b>${esc(s.name)}</b><div class="small muted">${adminUnlocked?'시급 '+money(s.wage):'시급 비공개'}</div></div>${adminUnlocked?`<button class="danger small" onclick="removeStaff(${s.id})">삭제</button>`:''}</div>`).join('')||'<div class="empty">등록된 직원이 없어.</div>';const add=$('staffAdminPanel');if(add)add.classList.toggle('hidden',!adminUnlocked);$('adminButton').textContent=adminUnlocked?'사장 로그아웃':'사장 로그인';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let faceCameraStream=null;
+function stopFaceCamera(){if(faceCameraStream){faceCameraStream.getTracks().forEach(t=>t.stop());faceCameraStream=null;}const video=$('faceVideo');if(video){video.pause();video.srcObject=null;}const stage=$('faceStage');if(stage)stage.classList.remove('scanning');const ph=$('facePlaceholder');if(ph)ph.style.display='flex';}
+function resetFaceScan(){stopFaceCamera();if($('faceStatus'))$('faceStatus').textContent='얼굴 스캔 대기 중';if($('faceSub'))$('faceSub').textContent='직원을 선택한 뒤 카메라 스캔을 시작해줘.';if($('faceScanButton')){$('faceScanButton').disabled=false;$('faceScanButton').textContent='카메라 켜고 스캔하기';}}
+async function startFaceScan(){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('먼저 직원을 선택해줘.');return;}const stage=$('faceStage'),video=$('faceVideo'),status=$('faceStatus'),sub=$('faceSub'),btn=$('faceScanButton'),ph=$('facePlaceholder');if(faceCameraStream){stopFaceCamera();status.textContent='카메라가 꺼졌어';sub.textContent='필요할 때 다시 스캔할 수 있어.';btn.textContent='카메라 켜고 스캔하기';return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='카메라 연결을 사용할 수 없어';sub.textContent='Chrome에서 HTTPS 또는 지원되는 로컬 환경으로 열어줘.';alert('이 환경에서는 카메라를 사용할 수 없어. 크롬에서 열고 카메라 권한을 허용해줘.');return;}btn.disabled=true;btn.textContent='카메라 연결 중...';status.textContent='카메라 연결 중...';sub.textContent='브라우저의 카메라 사용 권한을 허용해줘.';try{faceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});video.srcObject=faceCameraStream;await video.play();ph.style.display='none';stage.classList.add('scanning');status.textContent='얼굴 스캔 중...';sub.textContent='실시간 카메라 화면이 표시되고 있어. 사진이나 영상은 저장하지 않아.';btn.disabled=false;btn.textContent='카메라 끄기';setTimeout(()=>{if(!faceCameraStream)return;stage.classList.remove('scanning');status.textContent='✓ 화면 확인 완료 · '+staff.name;sub.textContent='실제 얼굴 식별은 하지 않아. 출근 또는 퇴근을 눌러 기록해줘.';},2200);}catch(err){stopFaceCamera();btn.disabled=false;btn.textContent='다시 시도하기';status.textContent='카메라를 시작하지 못했어';sub.textContent=err&&err.name==='NotAllowedError'?'브라우저 설정에서 카메라 권한을 허용해줘.':'카메라가 다른 앱에서 사용 중인지 확인해줘.';alert('카메라를 켤 수 없어. 브라우저 카메라 권한과 태블릿 설정을 확인해줘.');}}
+function punch(type){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('직원을 먼저 등록해줘.');return;}const day=nowKey();const latest=data.punches.filter(p=>p.staffId===id&&p.date===day).sort((a,b)=>b.ts-a.ts)[0];if(type==='출근'&&latest?.type==='출근'){alert('이미 출근 기록이 있어. 먼저 퇴근을 기록해줘.');return;}if(type==='퇴근'&&latest?.type!=='출근'){alert('진행 중인 출근 기록이 없어. 먼저 출근을 눌러줘.');return;}data.punches.push({id:Date.now(),staffId:id,type,ts:Date.now(),date:day});$('punchMessage').textContent=`${staff.name} ${type} 기록 완료 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`;save();}
+function addStaff(){if(data.staff.length>=5){alert('직원은 최대 5명까지 등록할 수 있어.');return;}const name=$('newStaff').value.trim(),wage=Number($('newWage').value);if(!name){alert('직원 이름을 입력해줘.');return;}if(data.staff.some(s=>s.name===name)){alert('이미 등록된 이름이야.');return;}data.staff.push({id:Date.now(),name,wage:wage>=0?wage:0});$('newStaff').value='';$('newWage').value='';save();}
+function removeStaff(id){if(!confirm('직원을 삭제할까? 기존 출퇴근 기록은 유지돼.'))return;data.staff=data.staff.filter(s=>s.id!==id);save();}
+function openTimePicker(){
+ const period=$('tpPeriod'),hour=$('tpHour'),minute=$('tpMinute');
+ if(!hour.options.length){for(let i=1;i<=12;i++)hour.add(new Option(String(i).padStart(2,'0'),i));for(let i=0;i<60;i++)minute.add(new Option(String(i).padStart(2,'0'),i));}
+ const current=$('bTime').dataset.value||'12:00';const [h,m]=current.split(':').map(Number);period.value=h>=12?'PM':'AM';hour.value=String(h%12||12);minute.value=String(m).padStart(2,'0');updateTimePreview();$('timePicker').classList.remove('hidden');
+}
+function closeTimePicker(){$('timePicker').classList.add('hidden');}
+function updateTimePreview(){const h=Number($('tpHour').value),m=Number($('tpMinute').value);$('tpPreview').textContent=($('tpPeriod').value==='AM'?'오전 ':'오후 ')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+$('tpPeriod').addEventListener('change',updateTimePreview);$('tpHour').addEventListener('change',updateTimePreview);$('tpMinute').addEventListener('change',updateTimePreview);
+function applyTimePicker(){const h=Number($('tpHour').value)%12+($('tpPeriod').value==='PM'?12:0),m=Number($('tpMinute').value);const value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');$('bTime').dataset.value=value;$('bTime').value=($('tpPeriod').value==='AM'?'오전 ':'오후 ')+String(Number($('tpHour').value)).padStart(2,'0')+':'+String(m).padStart(2,'0');closeTimePicker();}
+
+function formatBookingPhone(el){let d=el.value.replace(/\D/g,'').slice(0,11);if(!d)d='010';if(d.length<4)el.value=d;else if(d.length<8)el.value=d.slice(0,3)+'-'+d.slice(3);else el.value=d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);updateCustomerStatus();}
+function formatLandline(el){let d=el.value.replace(/\D/g,'').slice(0,11);if(!d){el.value='';updateCustomerStatus();return;}let a=d.startsWith('02')?2:(d.length>=9?3:3);if(d.length<=a)el.value=d;else if(d.length<=a+3)el.value=d.slice(0,a)+'-'+d.slice(a);else if(d.length<=a+7)el.value=d.slice(0,a)+'-'+d.slice(a,d.length-4)+'-'+d.slice(-4);else el.value=d.slice(0,a)+'-'+d.slice(a,a+4)+'-'+d.slice(a+4, a+8);updateCustomerStatus();}
+function phoneDigits(v){return (v||'').replace(/\D/g,'');}
+function currentCustomerPhones(){return [phoneDigits($('bPhone').value),phoneDigits($('bLandline').value)].filter(x=>x.length>=8);}
+function currentCustomerPhone(){return currentCustomerPhones()[0]||'';}
+function findCustomer(){const digits=currentCustomerPhones();return digits.length?data.customers.find(c=>digits.includes(phoneDigits(c.phone))):null;}
+function updateCustomerStatus(){const el=$('customerStatus');if(!el)return;const digits=currentCustomerPhone();if(digits.length<8){el.textContent='전화번호를 입력하면 고객 구분을 확인할 수 있어.';el.style.background='#f7f9f7';el.style.color='#647068';return;}const c=findCustomer();if(!c){el.textContent='⚪ 신규 고객';el.style.background='#f7f9f7';el.style.color='#647068';}else if(c.status==='regular'){el.textContent='🟢 단골 고객';el.style.background='#eaf5ef';el.style.color='#247a55';}else{el.textContent='🔴 블랙리스트 고객 · 예약 여부를 확인해줘';el.style.background='#fff0f0';el.style.color='#c94b4b';}}
+function setCustomerStatus(status){if(!adminUnlocked){const pin=prompt('고객 구분을 변경하려면 사장 비밀번호를 입력해줘.');if(pin===null)return;if(pin!==(localStorage.getItem(ADMIN_KEY)||'2468')){alert('비밀번호가 맞지 않아.');return;}unlockAdmin();}const digits=currentCustomerPhone();if(digits.length<8){alert('휴대폰 또는 일반 전화번호를 먼저 입력해줘.');return;}const idx=data.customers.findIndex(c=>phoneDigits(c.phone)===digits);if(idx>=0&&data.customers[idx].status===status){data.customers.splice(idx,1);alert('고객 구분을 해제했어.');}else{if(idx>=0)data.customers.splice(idx,1);data.customers.push({phone:digits,status});alert(status==='regular'?'단골 고객으로 등록했어.':'블랙리스트 고객으로 등록했어.');}save();updateCustomerStatus();}
+function formatCustomerPhone(el){let d=el.value.replace(/\D/g,'').slice(0,11);if(!d){el.value='';return;}if(d.startsWith('02')){el.value=d.length<=2?d:d.length<=6?d.slice(0,2)+'-'+d.slice(2):d.slice(0,2)+'-'+d.slice(2,-4)+'-'+d.slice(-4);}else{el.value=d.length<=3?d:d.length<=7?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,-4)+'-'+d.slice(-4);}}
+function renderCustomers(){
+ const regular=data.customers.filter(c=>c.status==='regular'),black=data.customers.filter(c=>c.status==='blacklist');
+ $('regularCount').textContent=regular.length+'명';$('blacklistCount').textContent=black.length+'명';
+ const render=(arr)=>arr.map(c=>{const digits=phoneDigits(c.phone);const linked=data.bookings.filter(b=>[phoneDigits(b.phone),phoneDigits(b.landline)].includes(digits));const last=linked.map(b=>b.date).sort().slice(-1)[0];return `<div class="item"><div class="row between"><b>${esc(c.name||'이름 미등록')}</b><span class="pill">예약 ${linked.length}건</span></div><div class="small muted" style="margin-top:5px">${esc(c.phone)}${last?' · 최근 예약 '+esc(last):' · 예약 내역 없음'}</div>${c.memo?`<div class="small" style="margin-top:5px">${esc(c.memo)}</div>`:''}<div class="row" style="margin-top:9px;flex-wrap:wrap"><button class="plain small" onclick="editCustomer('${digits}')">수정</button><button class="soft small" onclick="moveCustomer('${digits}','${c.status==='regular'?'blacklist':'regular'}')">${c.status==='regular'?'블랙리스트로 변경':'단골로 변경'}</button><button class="danger small" onclick="removeCustomer('${digits}')">목록에서 삭제</button><button class="plain small" onclick="showCustomerBookings('${digits}')">예약 내역</button></div></div>`;}).join('')||'<div class="empty">등록된 고객이 없어.</div>';
+ $('regularCustomerList').innerHTML=render(regular);$('blacklistCustomerList').innerHTML=render(black);
+}
+function saveCustomerFromPage(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const phone=phoneDigits($('cPhone').value);if(phone.length<8){alert('전화번호를 정확히 입력해줘.');return;}const status=$('cStatus').value;let c=data.customers.find(x=>phoneDigits(x.phone)===phone);if(!c){c={phone,status};data.customers.push(c);}c.name=$('cName').value.trim();c.memo=$('cMemo').value.trim();c.status=status;save();$('cName').value='';$('cPhone').value='';$('cMemo').value='';alert('고객 정보를 저장했어.');}
+function editCustomer(phone){const c=data.customers.find(x=>phoneDigits(x.phone)===phone);if(!c)return;$('cName').value=c.name||'';$('cPhone').value=c.phone;$('cStatus').value=c.status;$('cMemo').value=c.memo||'';window.scrollTo({top:0,behavior:'smooth'});}
+function moveCustomer(phone,status){const c=data.customers.find(x=>phoneDigits(x.phone)===phone);if(!c)return;c.status=status;save();}
+function removeCustomer(phone){if(!confirm('고객 구분 목록에서 삭제할까? 예약 내역은 삭제되지 않아.'))return;data.customers=data.customers.filter(x=>phoneDigits(x.phone)!==phone);save();}
+function showCustomerBookings(phone){const matches=data.bookings.filter(b=>[phoneDigits(b.phone),phoneDigits(b.landline)].includes(phone));alert(matches.length?matches.sort((a,b)=>b.date.localeCompare(a.date)).map(b=>`${b.date} ${b.time} · ${b.name}${b.people?' · '+b.people+'명':''}`).join('\n'):'연결된 예약 내역이 없어.');}
+function addBooking(){const date=$('bDate').value,time=$('bTime').dataset.value||'',name=$('bName').value.trim(),people=$('bPeople').value.trim();if(!date||!time||!name){alert('날짜, 예약 시간, 메뉴를 입력해줘.');return;}if(people&&Number(people)<1){alert('인원수는 1명 이상으로 입력해줘.');return;}const fields={date,time,name,phone:$('bPhone').value.trim(),landline:$('bLandline').value.trim(),people:people?Number(people):null,memo:$('bMemo').value.trim()};if(editingBookingId!==null){const target=data.bookings.find(b=>b.id===editingBookingId);if(target)Object.assign(target,fields);alert('예약 내용을 수정했어.');}else{data.bookings.push({id:Date.now(),...fields,done:false});alert('예약을 저장했어.');}selectedBookingDate=date;bookingMonth=new Date(date+'T00:00:00');cancelBookingEdit(false);save();}
+function editBooking(id){const b=data.bookings.find(x=>x.id===id);if(!b)return;editingBookingId=id;$('bDate').value=b.date;$('bTime').dataset.value=b.time;$('bTime').value=(Number(b.time.split(':')[0])<12?'오전 ':'오후 ')+String(Number(b.time.split(':')[0])%12||12).padStart(2,'0')+':'+b.time.split(':')[1];$('bName').value=b.name||'';$('bPhone').value=b.phone||'010-';$('bLandline').value=b.landline||'';updateCustomerStatus();$('bPeople').value=b.people??'';$('bMemo').value=b.memo||'';$('bookingSaveButton').textContent='예약 수정 저장';$('bookingCancelEdit').classList.remove('hidden');$('bookingPage').scrollIntoView({behavior:'smooth',block:'start'});}
+function cancelBookingEdit(clear=true){editingBookingId=null;$('bookingSaveButton').textContent='예약 저장';$('bookingCancelEdit').classList.add('hidden');if(clear){$('bName').value='';$('bPhone').value='010-';$('bLandline').value='';$('bMemo').value='';updateCustomerStatus();$('bPeople').value='';$('bTime').dataset.value='12:00';$('bTime').value='오후 12:00';}}
+function deleteBooking(id){if(confirm('이 예약을 삭제할까?')){data.bookings=data.bookings.filter(b=>b.id!==id);save();}}
+function toggleBooking(id){const b=data.bookings.find(x=>x.id===id);if(b){b.done=!b.done;save();}}
+function shiftBookingMonth(n){bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+n,1);renderBookings();}
+function selectBookingDate(day){selectedBookingDate=day;$('bDate').value=day;renderBookings();}
+function renderBookings(){
+ const y=bookingMonth.getFullYear(),m=bookingMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0);
+ $('bookingMonthLabel').textContent=y+'년 '+(m+1)+'월';
+ const counts={};data.bookings.forEach(b=>counts[b.date]=(counts[b.date]||0)+1);
+ const holidayNames={
+  '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'삼일절 대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'부처님오신날 대체공휴일','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'광복절 대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'개천절 대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+  '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'설날 대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'노동절 대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'제헌절 대체공휴일','2027-08-15':'광복절','2027-08-16':'광복절 대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'개천절 대체공휴일','2027-10-09':'한글날','2027-10-11':'한글날 대체공휴일','2027-12-25':'성탄절','2027-12-27':'성탄절 대체공휴일'
+ };
+ let cal='<div class="calendar">'+['일','월','화','수','목','금','토'].map((x,i)=>`<div class="calhead ${i===0||i===6?'weekend':''}">${x}</div>`).join('');
+ for(let i=0;i<first.getDay();i++)cal+='<div class="calday emptyday"></div>';
+ for(let d=1;d<=last.getDate();d++){
+  const key=`${y}-${pad(m+1)}-${pad(d)}`,has=counts[key]>0,dayOfWeek=new Date(y,m,d).getDay(),holiday=holidayNames[key]||'';
+  cal+=`<button title="${holiday}" class="calday ${key===selectedBookingDate?'selected':''} ${key===nowKey()?'today':''} ${dayOfWeek===0||dayOfWeek===6?'weekend':''} ${holiday?'holiday':''}" onclick="selectBookingDate('${key}')"><span class="num">${d}</span>${has?'<span class="dot"></span>':''}</button>`;
+ }
+ cal+='</div>';$('bookingCalendar').innerHTML=cal;
+ const f=selectedBookingDate;
+ $('bookingListTitle').textContent=f+' 예약';
+ const list=data.bookings.filter(b=>b.date===f).sort((a,b)=>a.time.localeCompare(b.time));
+ $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
+}
+function completedShifts(month,staffId=''){const arr=[];const sorted=[...data.punches].sort((a,b)=>a.ts-b.ts);const open={};for(const p of sorted){if(!p.date.startsWith(month)|| (staffId&&p.staffId!==Number(staffId)))continue;const key=p.staffId;if(p.type==='출근')open[key]=p;else if(open[key]){const start=open[key];arr.push({staffId:key,date:start.date,start:start.ts,end:p.ts,hours:Math.max(0,(p.ts-start.ts)/3600000)});delete open[key];}}return arr;}
+function renderAttendance(){const m=$('attMonth').value||nowKey().slice(0,7),sid=$('attStaff').value;const rows=data.punches.filter(p=>p.date.startsWith(m)&&(!sid||p.staffId===Number(sid))).sort((a,b)=>b.ts-a.ts);$('attendanceTable').innerHTML=rows.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>구분</th><th>시간</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.date}</td><td>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</td><td>${p.type}</td><td>${timeLabel(p.ts)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">해당 월 기록이 없어.</div>';}
+function renderSchedule(){const m=dateKey(scheduleDate).slice(0,7);$('scheduleMonth').textContent=scheduleDate.getFullYear()+'년 '+(scheduleDate.getMonth()+1)+'월';const shifts=completedShifts(m);$('scheduleTable').innerHTML=shifts.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>출근</th><th>퇴근</th><th>근무</th></tr></thead><tbody>${shifts.map(s=>`<tr><td>${s.date}</td><td>${esc(data.staff.find(x=>x.id===s.staffId)?.name||'삭제된 직원')}</td><td>${timeLabel(s.start)}</td><td>${timeLabel(s.end)}</td><td>${s.hours.toFixed(1)}시간</td></tr>`).join('')}</tbody></table>`:'<div class="empty">이번 달 완료된 근무 기록이 없어.</div>';}
+function shiftSchedule(n){scheduleDate=new Date(scheduleDate.getFullYear(),scheduleDate.getMonth()+n,1);renderSchedule();}
+function renderPay(){if(!adminUnlocked){$('payContent').innerHTML='<div class="empty">사장 로그인 후 급여를 확인할 수 있어.</div>';return;}const m=$('payMonth').value||nowKey().slice(0,7);const shifts=completedShifts(m);$('payContent').innerHTML=data.staff.map(s=>{const own=shifts.filter(x=>x.staffId===s.id),hours=own.reduce((a,x)=>a+x.hours,0),amount=hours*s.wage;return `<div class="item"><div class="row between"><b>${esc(s.name)}</b><span class="pill">${money(amount)}</span></div><div class="small muted" style="margin-top:6px">근무 ${hours.toFixed(1)}시간 · 시급 ${money(s.wage)} · ${own.length}회</div></div>`}).join('')||'<div class="empty">직원을 먼저 등록해줘.</div>';}
+function renderHome(){const day=nowKey(),month=day.slice(0,7);const todays=data.punches.filter(p=>p.date===day&&p.type==='출근');$('todayCount').textContent=new Set(todays.map(p=>p.staffId)).size+'명';const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const hours=completedShifts(month).filter(s=>s.date===day).reduce((a,s)=>a+s.hours,0);$('monthHours').textContent=hours.toFixed(1)+'시간';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const entries=Object.values(last);$('todayAttendance').innerHTML=entries.length?entries.map(p=>`<div class="item row between"><div><b>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</b><div class="small muted">${timeLabel(p.ts)}</div></div><span class="pill">${p.type}</span></div>`).join(''):'<div class="empty">아직 출퇴근 기록이 없어.</div>';$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,5).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill">${b.done?'완료':'예약'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>';}
+function renderAll(){renderStaff();renderHome();renderAttendance();renderBookings();renderSchedule();renderPay();renderCustomers();}
+function backupData(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='우리매장관리_백업_'+nowKey()+'.json';a.click();URL.revokeObjectURL(url);}
+function restoreData(e){if(!adminUnlocked){alert('사장 로그인이 필요해.');e.target.value='';return;}const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.staff)||!Array.isArray(d.punches)||!Array.isArray(d.bookings))throw Error();if(confirm('현재 데이터를 백업 파일 내용으로 바꿀까?')){data=d;save();alert('복원이 완료됐어.');}}catch(err){alert('올바른 백업 파일이 아니야.');}};reader.readAsText(file);}
+function init(){const today=nowKey(),month=today.slice(0,7);localStorage.setItem(KEY,JSON.stringify(data));$('attMonth').value=month;$('payMonth').value=month;$('bDate').value=today;$('bPhone').value='010-';$('bTime').dataset.value='12:00';$('bTime').value='오후 12:00';selectedBookingDate=today;bookingMonth=new Date();updateCustomerStatus();tick();setInterval(tick,1000);renderAll();}
+init();
+</script>
+</body></html>
