@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>우리 매장 관리 V15</title>
+<title>우리 매장 관리 V16</title>
 <style>
 :root{--green:#247a55;--green2:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
@@ -52,6 +52,13 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .face-status{font-size:13px;font-weight:750;color:#247a55;min-height:20px}
 .face-sub{font-size:11px;color:#7c8780;margin-top:4px}
 .face-start{width:100%;margin-top:12px}
+.staff-pick-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:8px}
+.staff-pick{min-width:0;min-height:62px;padding:9px 3px;border:1px solid #dfe9e2;background:#fff;color:#34443a;border-radius:12px;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.staff-pick.selected{background:#e5f4eb;border:2px solid var(--green);color:var(--green);box-shadow:0 0 0 2px #247a5510}
+.staff-pick:disabled{opacity:.45}
+.punch-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.punch-actions button{min-height:62px}
+@media(max-width:380px){.staff-pick-grid{gap:4px}.staff-pick{font-size:11px;min-height:56px}}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .calhead{text-align:center;font-size:11px;color:var(--muted);padding:7px 0;font-weight:700}
 .calday{min-height:54px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:7px 3px;text-align:center;color:var(--ink);position:relative}
@@ -65,7 +72,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">STORE MANAGER · V15</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
+<header><div class="brand">STORE MANAGER · V16</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
 <main>
 <section id="homePage">
  <div class="panel hero">
@@ -77,11 +84,12 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
     <video id="faceVideo" autoplay muted playsinline></video>
    </div>
    <div class="face-status" id="faceStatus">얼굴 스캔 대기 중</div>
-   <div class="face-sub" id="faceSub">아래에서 직원을 선택한 뒤 스캔을 시작해줘.</div>
-   <button class="primary face-start" id="faceScanButton" onclick="startFaceScan()">카메라 켜고 스캔하기</button>
+   <div class="face-sub" id="faceSub">직원을 선택한 뒤 출근 또는 퇴근을 눌러줘.</div>
   </div>
-  <label for="punchStaff">직원 선택</label><select id="punchStaff" onchange="resetFaceScan()"></select>
-  <div class="row" style="margin-top:12px"><button class="primary action" onclick="punch('출근')">출근하기<small>현재 시간 기록</small></button><button class="soft action" onclick="punch('퇴근')">퇴근하기<small>현재 시간 기록</small></button></div>
+  <label>직원 선택 · 이름을 터치해줘</label>
+  <div class="staff-pick-grid" id="staffPickGrid"></div>
+  <select id="punchStaff" class="hidden" aria-hidden="true"></select>
+  <div class="punch-actions"><button id="clockInButton" class="primary action" onclick="punch('출근')">출근하기<small>자동 스캔 후 기록</small></button><button id="clockOutButton" class="soft action" onclick="punch('퇴근')">퇴근하기<small>자동 스캔 후 기록</small></button></div>
   <div id="punchMessage" class="small muted" style="margin-top:10px"></div>
  </div>
  <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
@@ -186,13 +194,14 @@ function lockAdmin(){adminUnlocked=false;if(adminTimer)clearTimeout(adminTimer);
 function adminAction(){if(adminUnlocked){lockAdmin();return;}const pin=prompt('사장 비밀번호를 입력해줘.');if(pin===null)return;if(pin!==(localStorage.getItem(ADMIN_KEY)||'2468')){alert('비밀번호가 맞지 않아.');return;}unlockAdmin();showPage('attendance');alert('사장 모드야. 직원 관리와 시급 설정을 여기서 할 수 있어.');}
 function changeAdminPin(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const pin=$('newAdminPin').value.trim();if(!/^\d{4,12}$/.test(pin)){alert('숫자 4~12자리로 입력해줘.');return;}localStorage.setItem(ADMIN_KEY,pin);$('newAdminPin').value='';alert('사장 비밀번호를 변경했어.');}
 function showPage(page){if(page!=='home')stopFaceCamera();if(isAdminPage(page)&&!adminUnlocked){openAdminPage(page);return;}document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page+'Page').classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));renderAll();if(adminUnlocked&&adminTimer){clearTimeout(adminTimer);adminTimer=setTimeout(lockAdmin,5*60*1000);}}
-function renderStaff(){const opts=data.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('punchStaff').innerHTML=opts||'<option value="">직원 없음</option>';$('attStaff').innerHTML='<option value="">전체 직원</option>'+opts;$('staffList').innerHTML=data.staff.map(s=>`<div class="item row between"><div><b>${esc(s.name)}</b><div class="small muted">${adminUnlocked?'시급 '+money(s.wage):'시급 비공개'}</div></div>${adminUnlocked?`<button class="danger small" onclick="removeStaff(${s.id})">삭제</button>`:''}</div>`).join('')||'<div class="empty">등록된 직원이 없어.</div>';const add=$('staffAdminPanel');if(add)add.classList.toggle('hidden',!adminUnlocked);$('adminButton').textContent=adminUnlocked?'사장 로그아웃':'사장 로그인';}
+function renderStaff(){const opts=data.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');const selectedId=$('punchStaff').value;$('punchStaff').innerHTML=opts||'<option value="">직원 없음</option>';if(selectedId&&data.staff.some(s=>String(s.id)===selectedId))$('punchStaff').value=selectedId;$('staffPickGrid').innerHTML=Array.from({length:5},(_,i)=>{const staff=data.staff[i];return staff?`<button type="button" class="staff-pick ${String(staff.id)===$('punchStaff').value?'selected':''}" onclick="chooseStaff(${staff.id})">${esc(staff.name)}</button>`:`<button type="button" class="staff-pick" disabled>직원 ${i+1}<br>미등록</button>`;}).join('');$('attStaff').innerHTML='<option value="">전체 직원</option>'+opts;$('staffList').innerHTML=data.staff.map(s=>`<div class="item row between"><div><b>${esc(s.name)}</b><div class="small muted">${adminUnlocked?'시급 '+money(s.wage):'시급 비공개'}</div></div>${adminUnlocked?`<button class="danger small" onclick="removeStaff(${s.id})">삭제</button>`:''}</div>`).join('')||'<div class="empty">직원을 먼저 등록해줘.</div>';const add=$('staffAdminPanel');if(add)add.classList.toggle('hidden',!adminUnlocked);$('adminButton').textContent=adminUnlocked?'사장 로그아웃':'사장 로그인';} 
+function chooseStaff(id){$('punchStaff').value=String(id);resetFaceScan();renderStaff();const staff=data.staff.find(x=>x.id===id);if(staff)$('faceSub').textContent=staff.name+' 선택됨 · 출근 또는 퇴근을 눌러줘.';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let faceCameraStream=null;
 function stopFaceCamera(){if(faceCameraStream){faceCameraStream.getTracks().forEach(t=>t.stop());faceCameraStream=null;}const video=$('faceVideo');if(video){video.pause();video.srcObject=null;}const stage=$('faceStage');if(stage)stage.classList.remove('scanning');const ph=$('facePlaceholder');if(ph)ph.style.display='flex';}
-function resetFaceScan(){stopFaceCamera();if($('faceStatus'))$('faceStatus').textContent='얼굴 스캔 대기 중';if($('faceSub'))$('faceSub').textContent='직원을 선택한 뒤 카메라 스캔을 시작해줘.';if($('faceScanButton')){$('faceScanButton').disabled=false;$('faceScanButton').textContent='카메라 켜고 스캔하기';}}
-async function startFaceScan(autoType=''){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('먼저 직원을 선택해줘.');return;}const stage=$('faceStage'),video=$('faceVideo'),status=$('faceStatus'),sub=$('faceSub'),btn=$('faceScanButton'),ph=$('facePlaceholder');if(faceCameraStream){if(autoType)return;stopFaceCamera();status.textContent='카메라가 꺼졌어';sub.textContent='필요할 때 다시 스캔할 수 있어.';btn.textContent='카메라 켜고 스캔하기';return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='카메라 연결을 사용할 수 없어';sub.textContent='Chrome에서 HTTPS 또는 지원되는 로컬 환경으로 열어줘.';alert('이 환경에서는 카메라를 사용할 수 없어. 크롬에서 열고 카메라 권한을 허용해줘.');return;}btn.disabled=true;btn.textContent='카메라 연결 중...';status.textContent='카메라 연결 중...';sub.textContent='브라우저의 카메라 사용 권한을 허용해줘.';try{faceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});video.srcObject=faceCameraStream;await video.play();ph.style.display='none';stage.classList.add('scanning');status.textContent='얼굴 스캔 중...';sub.textContent='실시간 카메라 화면이 표시되고 있어. 사진이나 영상은 저장하지 않아.';btn.disabled=false;btn.textContent='카메라 끄기';setTimeout(()=>{if(!faceCameraStream)return;stage.classList.remove('scanning');status.textContent='✓ '+staff.name+(autoType?' '+autoType+' 기록 완료':' 화면 확인 완료');sub.textContent=autoType?'카메라 화면 확인이 끝났어. 실제 얼굴 식별은 하지 않아.':'실제 얼굴 식별은 하지 않아. 출근 또는 퇴근을 눌러 기록해줘.';},2200);}catch(err){stopFaceCamera();btn.disabled=false;btn.textContent='다시 시도하기';status.textContent='카메라를 시작하지 못했어';sub.textContent=err&&err.name==='NotAllowedError'?'브라우저 설정에서 카메라 권한을 허용해줘.':'카메라가 다른 앱에서 사용 중인지 확인해줘.';alert('카메라를 켤 수 없어. 브라우저 카메라 권한과 태블릿 설정을 확인해줘.');}}
-function punch(type){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('직원을 먼저 등록해줘.');return;}const day=nowKey();const latest=data.punches.filter(p=>p.staffId===id&&p.date===day).sort((a,b)=>b.ts-a.ts)[0];if(type==='출근'&&latest?.type==='출근'){alert('이미 출근 기록이 있어. 먼저 퇴근을 기록해줘.');return;}if(type==='퇴근'&&latest?.type!=='출근'){alert('진행 중인 출근 기록이 없어. 먼저 출근을 눌러줘.');return;}if(type==='출근'){startFaceScan('출근');}$('faceSub').textContent=type==='출근'?'출근 버튼을 눌러 카메라를 자동으로 시작했어. 실제 얼굴 식별은 하지 않아.':$('faceSub').textContent;data.punches.push({id:Date.now(),staffId:id,type,ts:Date.now(),date:day});$('punchMessage').textContent=`${staff.name} ${type} 기록 완료 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`;save();}
+function resetFaceScan(){stopFaceCamera();if($('faceStatus'))$('faceStatus').textContent='얼굴 스캔 대기 중';if($('faceSub'))$('faceSub').textContent='직원을 선택한 뒤 출근 또는 퇴근을 눌러줘.';}
+async function startFaceScan(autoType=''){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('먼저 직원을 선택해줘.');return false;}const stage=$('faceStage'),video=$('faceVideo'),status=$('faceStatus'),sub=$('faceSub'),ph=$('facePlaceholder');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='카메라 연결을 사용할 수 없어';sub.textContent='Chrome에서 HTTPS로 열고 카메라 권한을 허용해줘.';alert('이 환경에서는 카메라를 사용할 수 없어. 크롬 카메라 권한을 확인해줘.');return false;}status.textContent='카메라 연결 중...';sub.textContent='잠시만 얼굴을 카메라에 보여줘.';try{faceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});video.srcObject=faceCameraStream;await video.play();ph.style.display='none';stage.classList.add('scanning');status.textContent='얼굴 스캔 중...';sub.textContent='화면 확인 중이야. 사진이나 영상은 저장하지 않아.';await new Promise(resolve=>setTimeout(resolve,2200));stopFaceCamera();status.textContent='✓ '+staff.name+' '+autoType+' 스캔 완료';sub.textContent='카메라가 자동으로 꺼졌어. 실제 얼굴 식별은 하지 않아.';return true;}catch(err){stopFaceCamera();status.textContent='카메라를 시작하지 못했어';sub.textContent=err&&err.name==='NotAllowedError'?'브라우저 설정에서 카메라 권한을 허용해줘.':'카메라가 다른 앱에서 사용 중인지 확인해줘.';alert('카메라를 켤 수 없어. 출퇴근 기록은 저장하지 않았어. 카메라 권한을 확인해줘.');return false;}}
+async function punch(type){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('직원 이름을 먼저 선택해줘.');return;}const day=nowKey();const latest=data.punches.filter(p=>p.staffId===id&&p.date===day).sort((a,b)=>b.ts-a.ts)[0];if(type==='출근'&&latest?.type==='출근'){alert('이미 출근 기록이 있어. 먼저 퇴근을 기록해줘.');return;}if(type==='퇴근'&&latest?.type!=='출근'){alert('진행 중인 출근 기록이 없어. 먼저 출근을 눌러줘.');return;}const inBtn=$('clockInButton'),outBtn=$('clockOutButton');inBtn.disabled=true;outBtn.disabled=true;try{const scanned=await startFaceScan(type);if(!scanned)return;const ts=Date.now();data.punches.push({id:ts,staffId:id,type,ts,date:day});$('punchMessage').textContent=`${staff.name} ${type} 기록 완료 · ${new Date(ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`;save();}finally{inBtn.disabled=false;outBtn.disabled=false;}}
 function addStaff(){if(data.staff.length>=5){alert('직원은 최대 5명까지 등록할 수 있어.');return;}const name=$('newStaff').value.trim(),wage=Number($('newWage').value);if(!name){alert('직원 이름을 입력해줘.');return;}if(data.staff.some(s=>s.name===name)){alert('이미 등록된 이름이야.');return;}data.staff.push({id:Date.now(),name,wage:wage>=0?wage:0});$('newStaff').value='';$('newWage').value='';save();}
 function removeStaff(id){if(!confirm('직원을 삭제할까? 기존 출퇴근 기록은 유지돼.'))return;data.staff=data.staff.filter(s=>s.id!==id);save();}
 function openTimePicker(){
