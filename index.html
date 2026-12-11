@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>우리 매장 관리 V16</title>
+<title>우리 매장 관리 V17</title>
 <style>
 :root{--green:#247a55;--green2:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
@@ -56,8 +56,13 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .staff-pick{min-width:0;min-height:62px;padding:9px 3px;border:1px solid #dfe9e2;background:#fff;color:#34443a;border-radius:12px;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .staff-pick.selected{background:#e5f4eb;border:2px solid var(--green);color:var(--green);box-shadow:0 0 0 2px #247a5510}
 .staff-pick:disabled{opacity:.45}
-.punch-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.punch-actions button{min-height:62px}
+.punch-layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:stretch}
+.punch-layout .face-box{margin:14px 0 12px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.punch-layout .face-stage{width:min(100%,260px)}
+.punch-actions{display:flex;flex-direction:column;gap:10px;margin:14px 0 12px;justify-content:center}
+.punch-actions button{min-height:78px;width:100%;flex:none}
+@media(max-width:520px){.punch-layout{grid-template-columns:1fr;gap:0}.punch-layout .face-box{margin-bottom:4px}.punch-layout .face-stage{width:min(100%,260px)}.punch-actions{flex-direction:row;margin:10px 0 12px}.punch-actions button{min-height:64px}}
+
 @media(max-width:380px){.staff-pick-grid{gap:4px}.staff-pick{font-size:11px;min-height:56px}}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .calhead{text-align:center;font-size:11px;color:var(--muted);padding:7px 0;font-weight:700}
@@ -72,24 +77,26 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">STORE MANAGER · V16</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
+<header><div class="brand">STORE MANAGER · V17</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
 <main>
 <section id="homePage">
  <div class="panel hero">
   <div class="row between"><div><div class="eyebrow">현재 시간</div><div class="clock" id="clock">--:--:--</div><div class="date" id="fullDate"></div></div><span class="pill">매장 운영</span></div>
-  <div class="face-box">
-   <div class="eyebrow">SMART FACE CHECK</div>
-   <div class="face-stage" id="faceStage">
-    <div class="face-placeholder" id="facePlaceholder"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 23v-7a4 4 0 0 1 4-4h7M41 12h7a4 4 0 0 1 4 4v7M52 41v7a4 4 0 0 1-4 4h-7M23 52h-7a4 4 0 0 1-4-4v-7"/><circle cx="32" cy="27" r="9"/><path d="M17 49c2-8 8-12 15-12s13 4 15 12"/></svg><span>카메라 대기 중</span></div>
-    <video id="faceVideo" autoplay muted playsinline></video>
+  <div class="punch-layout">
+   <div class="face-box">
+    <div class="eyebrow">SMART FACE CHECK</div>
+    <div class="face-stage" id="faceStage">
+     <div class="face-placeholder" id="facePlaceholder"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 23v-7a4 4 0 0 1 4-4h7M41 12h7a4 4 0 0 1 4 4v7M52 41v7a4 4 0 0 1-4 4h-7M23 52h-7a4 4 0 0 1-4-4v-7"/><circle cx="32" cy="27" r="9"/><path d="M17 49c2-8 8-12 15-12s13 4 15 12"/></svg><span>카메라 대기 중</span></div>
+     <video id="faceVideo" autoplay muted playsinline></video>
+    </div>
+    <div class="face-status" id="faceStatus">얼굴 스캔 대기 중</div>
+    <div class="face-sub" id="faceSub">직원을 선택한 뒤 출근 또는 퇴근을 눌러줘.</div>
    </div>
-   <div class="face-status" id="faceStatus">얼굴 스캔 대기 중</div>
-   <div class="face-sub" id="faceSub">직원을 선택한 뒤 출근 또는 퇴근을 눌러줘.</div>
+   <div class="punch-actions"><button id="clockInButton" class="primary action" onclick="punch('출근')">출근하기<small>자동 스캔 후 기록</small></button><button id="clockOutButton" class="soft action" onclick="punch('퇴근')">퇴근하기<small>자동 스캔 후 기록</small></button></div>
   </div>
   <label>직원 선택 · 이름을 터치해줘</label>
   <div class="staff-pick-grid" id="staffPickGrid"></div>
   <select id="punchStaff" class="hidden" aria-hidden="true"></select>
-  <div class="punch-actions"><button id="clockInButton" class="primary action" onclick="punch('출근')">출근하기<small>자동 스캔 후 기록</small></button><button id="clockOutButton" class="soft action" onclick="punch('퇴근')">퇴근하기<small>자동 스캔 후 기록</small></button></div>
   <div id="punchMessage" class="small muted" style="margin-top:10px"></div>
  </div>
  <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
