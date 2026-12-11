@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>우리 매장 관리 V13</title>
+<title>우리 매장 관리 V14</title>
 <style>
 :root{--green:#247a55;--green2:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
@@ -42,8 +42,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 .face-box{margin:14px 0 12px;padding:16px 12px;border:1px solid #dcebe2;border-radius:16px;background:linear-gradient(145deg,#f4faf6,#f9fcfa);text-align:center}
 .face-stage{width:min(100%,260px);height:230px;margin:8px auto 12px;border:2px solid #b9d9c7;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;background:#14231f;box-shadow:0 0 0 7px #247a5508}
-.face-stage video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
-.face-placeholder{color:#9ab8a8;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px}
+.face-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);z-index:0}
+.face-placeholder{position:absolute;inset:0;width:100%;height:100%;padding:12px;color:#9ab8a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12px;text-align:center;z-index:1}
 .face-placeholder svg{width:58px;height:58px;stroke:#8cc9a8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .face-stage:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:#52f2a4;opacity:0;box-shadow:0 0 9px #36a879;pointer-events:none}
 .face-stage.scanning{border-color:#2a9b69;box-shadow:0 0 0 7px #247a5510,0 0 22px #36a87935}
@@ -65,7 +65,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">STORE MANAGER · V13</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
+<header><div class="brand">STORE MANAGER · V14</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
 <main>
 <section id="homePage">
  <div class="panel hero">
