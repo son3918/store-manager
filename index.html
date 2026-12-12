@@ -2,8 +2,12 @@
 <html lang="ko">
 <head>
 <link rel="icon" type="image/png" href="./logo.png">
-<link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./logo.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리 매장 관리">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -93,12 +97,12 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
      <video id="faceVideo" autoplay muted playsinline></video>
     </div>
     <div class="face-status" id="faceStatus">얼굴 스캔 대기 중</div>
-    <div class="face-sub" id="faceSub">직원을 선택한 뒤 출근 또는 퇴근을 눌러줘.</div>
+    <div class="face-sub" id="faceSub">출근 또는 퇴근을 누른 뒤 직원을 선택해줘.</div>
    </div>
    <div class="punch-actions"><button id="clockInButton" class="primary action" onclick="punch('출근')">출근하기<small>자동 스캔 후 기록</small></button><button id="clockOutButton" class="soft action" onclick="punch('퇴근')">퇴근하기<small>자동 스캔 후 기록</small></button></div>
   </div>
-  <label>직원 선택 · 이름을 터치해줘</label>
-  <div class="staff-pick-grid" id="staffPickGrid"></div>
+  <div class="notice" style="margin-top:12px">출근 또는 퇴근을 누르면 직원 선택 창이 열려. 이름을 확인한 뒤 진행해줘.</div>
+  <div class="staff-pick-grid hidden" id="staffPickGrid"></div>
   <select id="punchStaff" class="hidden" aria-hidden="true"></select>
   <div id="punchMessage" class="small muted" style="margin-top:10px"></div>
  </div>
@@ -209,9 +213,9 @@ function chooseStaff(id){$('punchStaff').value=String(id);resetFaceScan();render
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let faceCameraStream=null;
 function stopFaceCamera(){if(faceCameraStream){faceCameraStream.getTracks().forEach(t=>t.stop());faceCameraStream=null;}const video=$('faceVideo');if(video){video.pause();video.srcObject=null;}const stage=$('faceStage');if(stage)stage.classList.remove('scanning');const ph=$('facePlaceholder');if(ph)ph.style.display='flex';}
-function resetFaceScan(){stopFaceCamera();if($('faceStatus'))$('faceStatus').textContent='얼굴 스캔 대기 중';if($('faceSub'))$('faceSub').textContent='직원을 선택한 뒤 출근 또는 퇴근을 눌러줘.';}
+function resetFaceScan(){stopFaceCamera();if($('faceStatus'))$('faceStatus').textContent='얼굴 스캔 대기 중';if($('faceSub'))$('faceSub').textContent='출근 또는 퇴근을 누른 뒤 직원을 선택해줘.';}
 async function startFaceScan(autoType=''){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('먼저 직원을 선택해줘.');return false;}const stage=$('faceStage'),video=$('faceVideo'),status=$('faceStatus'),sub=$('faceSub'),ph=$('facePlaceholder');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='카메라 연결을 사용할 수 없어';sub.textContent='Chrome에서 HTTPS로 열고 카메라 권한을 허용해줘.';alert('이 환경에서는 카메라를 사용할 수 없어. 크롬 카메라 권한을 확인해줘.');return false;}status.textContent='카메라 연결 중...';sub.textContent='잠시만 얼굴을 카메라에 보여줘.';try{faceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});video.srcObject=faceCameraStream;await video.play();ph.style.display='none';stage.classList.add('scanning');status.textContent='얼굴 스캔 중...';sub.textContent='화면 확인 중이야. 사진이나 영상은 저장하지 않아.';await new Promise(resolve=>setTimeout(resolve,2200));stopFaceCamera();status.textContent='✓ '+staff.name+' '+autoType+' 스캔 완료';sub.textContent='카메라가 자동으로 꺼졌어. 실제 얼굴 식별은 하지 않아.';return true;}catch(err){stopFaceCamera();status.textContent='카메라를 시작하지 못했어';sub.textContent=err&&err.name==='NotAllowedError'?'브라우저 설정에서 카메라 권한을 허용해줘.':'카메라가 다른 앱에서 사용 중인지 확인해줘.';alert('카메라를 켤 수 없어. 출퇴근 기록은 저장하지 않았어. 카메라 권한을 확인해줘.');return false;}}
-async function punch(type){const id=Number($('punchStaff').value);const staff=data.staff.find(s=>s.id===id);if(!staff){alert('직원 이름을 먼저 선택해줘.');return;}const day=nowKey();const latest=data.punches.filter(p=>p.staffId===id&&p.date===day).sort((a,b)=>b.ts-a.ts)[0];if(type==='출근'&&latest?.type==='출근'){alert('이미 출근 기록이 있어. 먼저 퇴근을 기록해줘.');return;}if(type==='퇴근'&&latest?.type!=='출근'){alert('진행 중인 출근 기록이 없어. 먼저 출근을 눌러줘.');return;}const inBtn=$('clockInButton'),outBtn=$('clockOutButton');inBtn.disabled=true;outBtn.disabled=true;try{const scanned=await startFaceScan(type);if(!scanned)return;const ts=Date.now();data.punches.push({id:ts,staffId:id,type,ts,date:day});$('punchMessage').textContent=`${staff.name} ${type} 기록 완료 · ${new Date(ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`;save();}finally{inBtn.disabled=false;outBtn.disabled=false;}}
+async function punch(type){if(!data.staff.length){alert('등록된 직원이 없어.');return;}const choices=data.staff.map((s,i)=>`${i+1}. ${s.name}`).join('\n');const answer=prompt(`${type}할 직원 번호를 선택해줘.\n\n${choices}\n\n번호를 입력해줘.`);if(answer===null)return;const n=Number(answer.trim());if(!Number.isInteger(n)||n<1||n>data.staff.length){alert('직원 번호를 정확히 입력해줘.');return;}const staff=data.staff[n-1];const id=staff.id;if(!confirm(`${staff.name}님 ${type} 처리할까요?\n\n이름이 맞으면 확인을 눌러줘.`))return;$('punchStaff').value=String(id);renderStaff();const day=nowKey();const latest=data.punches.filter(p=>p.staffId===id&&p.date===day).sort((a,b)=>b.ts-a.ts)[0];if(type==='출근'&&latest?.type==='출근'){alert('이미 출근 기록이 있어. 먼저 퇴근을 기록해줘.');return;}if(type==='퇴근'&&latest?.type!=='출근'){alert('진행 중인 출근 기록이 없어. 먼저 출근을 눌러줘.');return;}const inBtn=$('clockInButton'),outBtn=$('clockOutButton');inBtn.disabled=true;outBtn.disabled=true;try{const scanned=await startFaceScan(type);if(!scanned)return;const ts=Date.now();data.punches.push({id:ts,staffId:id,type,ts,date:day});$('punchMessage').textContent=`${staff.name} ${type} 기록 완료 · ${new Date(ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`;save();}finally{inBtn.disabled=false;outBtn.disabled=false;}}
 function addStaff(){if(data.staff.length>=5){alert('직원은 최대 5명까지 등록할 수 있어.');return;}const name=$('newStaff').value.trim(),wage=Number($('newWage').value);if(!name){alert('직원 이름을 입력해줘.');return;}if(data.staff.some(s=>s.name===name)){alert('이미 등록된 이름이야.');return;}data.staff.push({id:Date.now(),name,wage:wage>=0?wage:0});$('newStaff').value='';$('newWage').value='';save();}
 function removeStaff(id){if(!confirm('직원을 삭제할까? 기존 출퇴근 기록은 유지돼.'))return;data.staff=data.staff.filter(s=>s.id!==id);save();}
 function openTimePicker(){
@@ -282,5 +286,15 @@ function backupData(){if(!adminUnlocked){alert('사장 로그인이 필요해.')
 function restoreData(e){if(!adminUnlocked){alert('사장 로그인이 필요해.');e.target.value='';return;}const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.staff)||!Array.isArray(d.punches)||!Array.isArray(d.bookings))throw Error();if(confirm('현재 데이터를 백업 파일 내용으로 바꿀까?')){data=d;save();alert('복원이 완료됐어.');}}catch(err){alert('올바른 백업 파일이 아니야.');}};reader.readAsText(file);}
 function init(){const today=nowKey(),month=today.slice(0,7);localStorage.setItem(KEY,JSON.stringify(data));$('attMonth').value=month;$('payMonth').value=month;$('bDate').value=today;$('bPhone').value='010-';$('bTime').dataset.value='12:00';$('bTime').value='오후 12:00';selectedBookingDate=today;bookingMonth=new Date();updateCustomerStatus();tick();setInterval(tick,1000);renderAll();}
 init();
+</script>
+
+<script>
+// PWA 서비스 워커 등록: 기존 예약·출퇴근 데이터 처리 코드는 변경하지 않음
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(err => console.warn('서비스 워커 등록 실패:', err));
+  });
+}
 </script>
 </body></html>
