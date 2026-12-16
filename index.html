@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>우리 매장 관리 V17</title>
+<title>우리 매장 관리 V18</title>
 <style>
 :root{--green:#247a55;--green2:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
@@ -93,8 +93,18 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">STORE MANAGER · V17</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
+<header><div class="brand">STORE MANAGER · V18</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
 <main>
+ <div class="panel" id="cloudPanel" style="border-color:#dcebe2;background:#fbfefc">
+  <div class="row between"><div><div class="section-title" style="margin-bottom:4px">주방 태블릿 연결</div><div class="small muted" id="cloudStatus">Firebase 로그인 후 주방과 실시간으로 연결돼.</div></div><span class="pill" id="cloudBadge">연결 대기</span></div>
+  <div id="cloudLoginForm">
+   <label>Firebase 이메일</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="등록한 이메일 주소">
+   <label>Firebase 비밀번호</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Firebase 계정 비밀번호">
+   <button class="primary" style="width:100%;margin-top:12px" onclick="kitchenCloudLogin()">주방 연결 로그인</button>
+   <div class="small muted" style="margin-top:8px">주방 태블릿에서도 같은 이메일과 비밀번호로 로그인해 줘.</div>
+  </div>
+  <div id="cloudSignedIn" class="hidden"><div class="small" id="cloudAccount"></div><button class="plain small" style="margin-top:10px" onclick="kitchenCloudLogout()">로그아웃</button><a href="./kitchen.html" style="display:inline-block;margin:10px 0 0 8px;color:#247a55;font-size:12px;font-weight:700">주방 화면 열기 ↗</a></div>
+ </div>
 <section id="homePage">
  <div class="panel hero">
   <div class="row between"><div><div class="eyebrow">현재 시간</div><div class="clock" id="clock">--:--:--</div><div class="date" id="fullDate"></div></div><span class="pill">매장 운영</span></div>
@@ -207,7 +217,7 @@ const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const nowKey=()=>dateKey(new Date());
 selectedBookingDate=nowKey();
 const money=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
-function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();if(window.syncKitchenBookings)window.syncKitchenBookings(data.bookings);}
 function timeLabel(iso){return new Date(iso).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});}
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ko-KR',{hour12:false});$('fullDate').textContent=d.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});$('headerDate').textContent=d.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'});}
 function isAdminPage(page){return ['attendance','schedule','pay','settings','customers'].includes(page);}
@@ -265,7 +275,7 @@ function showCustomerBookings(phone){const matches=data.bookings.filter(b=>[phon
 function addBooking(){const date=$('bDate').value,time=$('bTime').dataset.value||'',name=$('bName').value.trim(),people=$('bPeople').value.trim();if(!date||!time||!name){alert('날짜, 예약 시간, 메뉴를 입력해줘.');return;}if(people&&Number(people)<1){alert('인원수는 1명 이상으로 입력해줘.');return;}const fields={date,time,name,phone:$('bPhone').value.trim(),landline:$('bLandline').value.trim(),people:people?Number(people):null,memo:$('bMemo').value.trim()};if(editingBookingId!==null){const target=data.bookings.find(b=>b.id===editingBookingId);if(target)Object.assign(target,fields);alert('예약 내용을 수정했어.');}else{data.bookings.push({id:Date.now(),...fields,done:false});alert('예약을 저장했어.');}selectedBookingDate=date;bookingMonth=new Date(date+'T00:00:00');cancelBookingEdit();save();}
 function editBooking(id){const b=data.bookings.find(x=>x.id===id);if(!b)return;editingBookingId=id;$('bDate').value=b.date;$('bTime').dataset.value=b.time;$('bTime').value=(Number(b.time.split(':')[0])<12?'오전 ':'오후 ')+String(Number(b.time.split(':')[0])%12||12).padStart(2,'0')+':'+b.time.split(':')[1];$('bName').value=b.name||'';$('bPhone').value=b.phone||'010-';$('bLandline').value=b.landline||'';updateCustomerStatus();$('bPeople').value=b.people??'';$('bMemo').value=b.memo||'';$('bookingSaveButton').textContent='예약 수정 저장';$('bookingCancelEdit').classList.remove('hidden');$('bookingPage').scrollIntoView({behavior:'smooth',block:'start'});}
 function cancelBookingEdit(clear=true){editingBookingId=null;$('bookingSaveButton').textContent='예약 저장';$('bookingCancelEdit').classList.add('hidden');if(clear){$('bName').value='';$('bPhone').value='010-';$('bLandline').value='';$('bMemo').value='';updateCustomerStatus();$('bPeople').value='';$('bTime').dataset.value='12:00';$('bTime').value='오후 12:00';}}
-function deleteBooking(id){if(confirm('이 예약을 삭제할까?')){data.bookings=data.bookings.filter(b=>b.id!==id);save();}}
+function deleteBooking(id){if(confirm('이 예약을 삭제할까?')){if(window.removeKitchenBooking)window.removeKitchenBooking(id);data.bookings=data.bookings.filter(b=>b.id!==id);save();}}
 function toggleBooking(id){const b=data.bookings.find(x=>x.id===id);if(b){b.done=!b.done;save();updateCustomerStatus();}}
 function shiftBookingMonth(n){bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+n,1);renderBookings();}
 function selectBookingDate(day){selectedBookingDate=day;$('bDate').value=day;renderBookings();}
@@ -287,19 +297,100 @@ function renderBookings(){
  const f=selectedBookingDate;
  $('bookingListTitle').textContent=f+' 예약';
  const list=data.bookings.filter(b=>b.date===f).sort((a,b)=>a.time.localeCompare(b.time));
- $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
+ $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
 }
 function completedShifts(month,staffId=''){const arr=[];const sorted=[...data.punches].sort((a,b)=>a.ts-b.ts);const open={};for(const p of sorted){if(!p.date.startsWith(month)|| (staffId&&p.staffId!==Number(staffId)))continue;const key=p.staffId;if(p.type==='출근')open[key]=p;else if(open[key]){const start=open[key];const actualHours=Math.max(0,(p.ts-start.ts)/3600000);const startDate=new Date(start.ts),endDate=new Date(p.ts);const opening=new Date(startDate);opening.setHours(11,0,0,0);const payStart=Math.max(start.ts,opening.getTime());const payStartRounded=Math.floor(payStart/600000)*600000;const payEndRounded=Math.ceil(p.ts/600000)*600000;const payHours=Math.max(0,(payEndRounded-payStartRounded)/3600000);arr.push({staffId:key,date:start.date,start:start.ts,end:p.ts,hours:actualHours,payHours});delete open[key];}}return arr;}
 function renderAttendance(){const m=$('attMonth').value||nowKey().slice(0,7),sid=$('attStaff').value;const rows=data.punches.filter(p=>p.date.startsWith(m)&&(!sid||p.staffId===Number(sid))).sort((a,b)=>b.ts-a.ts);$('attendanceTable').innerHTML=rows.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>구분</th><th>시간</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.date}</td><td>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</td><td>${p.type}</td><td>${timeLabel(p.ts)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">해당 월 기록이 없어.</div>';}
 function renderSchedule(){const m=dateKey(scheduleDate).slice(0,7);$('scheduleMonth').textContent=scheduleDate.getFullYear()+'년 '+(scheduleDate.getMonth()+1)+'월';const shifts=completedShifts(m);$('scheduleTable').innerHTML=shifts.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>출근</th><th>퇴근</th><th>근무</th></tr></thead><tbody>${shifts.map(s=>`<tr><td>${s.date}</td><td>${esc(data.staff.find(x=>x.id===s.staffId)?.name||'삭제된 직원')}</td><td>${timeLabel(s.start)}</td><td>${timeLabel(s.end)}</td><td>${s.hours.toFixed(1)}시간</td></tr>`).join('')}</tbody></table>`:'<div class="empty">이번 달 완료된 근무 기록이 없어.</div>';}
 function shiftSchedule(n){scheduleDate=new Date(scheduleDate.getFullYear(),scheduleDate.getMonth()+n,1);renderSchedule();}
 function renderPay(){if(!adminUnlocked){$('payContent').innerHTML='<div class="empty">사장 로그인 후 급여를 확인할 수 있어.</div>';return;}const m=$('payMonth').value||nowKey().slice(0,7);const shifts=completedShifts(m);$('payContent').innerHTML=data.staff.map(s=>{const own=shifts.filter(x=>x.staffId===s.id),hours=own.reduce((a,x)=>a+(x.payHours??x.hours),0),actualHours=own.reduce((a,x)=>a+x.hours,0),amount=hours*s.wage;return `<div class="item"><div class="row between"><b>${esc(s.name)}</b><span class="pill">${money(amount)}</span></div><div class="small muted" style="margin-top:6px">급여 인정 ${hours.toFixed(2)}시간 · 실제 근무 ${actualHours.toFixed(2)}시간 · 시급 ${money(s.wage)} · ${own.length}회</div></div>`}).join('')||'<div class="empty">직원을 먼저 등록해줘.</div>';}
-function renderHome(){const day=nowKey(),month=day.slice(0,7);const todays=data.punches.filter(p=>p.date===day&&p.type==='출근');$('todayCount').textContent=new Set(todays.map(p=>p.staffId)).size+'명';const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const hours=completedShifts(month).filter(s=>s.date===day).reduce((a,s)=>a+s.hours,0);$('monthHours').textContent=hours.toFixed(1)+'시간';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const entries=Object.values(last);$('todayAttendance').innerHTML=entries.length?entries.map(p=>`<div class="item row between"><div><b>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</b><div class="small muted">${timeLabel(p.ts)}</div></div><span class="pill">${p.type}</span></div>`).join(''):'<div class="empty">아직 출퇴근 기록이 없어.</div>';$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,5).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill">${b.done?'완료':'예약'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>';}
+function renderHome(){const day=nowKey(),month=day.slice(0,7);const todays=data.punches.filter(p=>p.date===day&&p.type==='출근');$('todayCount').textContent=new Set(todays.map(p=>p.staffId)).size+'명';const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const hours=completedShifts(month).filter(s=>s.date===day).reduce((a,s)=>a+s.hours,0);$('monthHours').textContent=hours.toFixed(1)+'시간';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const entries=Object.values(last);$('todayAttendance').innerHTML=entries.length?entries.map(p=>`<div class="item row between"><div><b>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</b><div class="small muted">${timeLabel(p.ts)}</div></div><span class="pill">${p.type}</span></div>`).join(''):'<div class="empty">아직 출퇴근 기록이 없어.</div>';$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,5).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>';}
 function renderAll(){renderStaff();renderHome();renderAttendance();renderBookings();renderSchedule();renderPay();renderCustomers();}
 function backupData(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='우리매장관리_백업_'+nowKey()+'.json';a.click();URL.revokeObjectURL(url);}
 function restoreData(e){if(!adminUnlocked){alert('사장 로그인이 필요해.');e.target.value='';return;}const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.staff)||!Array.isArray(d.punches)||!Array.isArray(d.bookings))throw Error();if(confirm('현재 데이터를 백업 파일 내용으로 바꿀까?')){data=d;save();alert('복원이 완료됐어.');}}catch(err){alert('올바른 백업 파일이 아니야.');}};reader.readAsText(file);}
 function init(){const today=nowKey(),month=today.slice(0,7);localStorage.setItem(KEY,JSON.stringify(data));$('attMonth').value=month;$('payMonth').value=month;$('bDate').value=today;$('bPhone').value='010-';$('bTime').dataset.value='12:00';$('bTime').value='오후 12:00';selectedBookingDate=today;bookingMonth=new Date();updateCustomerStatus();tick();setInterval(tick,1000);renderAll();}
 init();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, onValue, update, remove } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyA6sDp1u4KmV1deYFe4BKlgyaftme-Hl8k",
+  authDomain: "store-kitchen-link.firebaseapp.com",
+  databaseURL: "https://store-kitchen-link-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "store-kitchen-link",
+  storageBucket: "store-kitchen-link.firebasestorage.app",
+  messagingSenderId: "254230111545",
+  appId: "1:254230111545:web:aadda492cfe544d4e1f4e8"
+};
+const ALLOWED_UID = "JxOWbOBbUEf96VJzGWuBIPXPiPl2";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+let kitchenUnsubscribe = null;
+const el = id => document.getElementById(id);
+function cloudStatus(message, badge='연결 대기') {
+  if (el('cloudStatus')) el('cloudStatus').textContent = message;
+  if (el('cloudBadge')) el('cloudBadge').textContent = badge;
+}
+function bookingPayload(b) {
+  return { id: String(b.id), date: b.date || '', time: b.time || '', name: b.name || '', people: b.people ?? null, memo: b.memo || '', updatedAt: Date.now() };
+}
+async function uploadLocalBookings(bookings) {
+  if (!auth.currentUser || auth.currentUser.uid !== ALLOWED_UID) return;
+  const snap = await get(ref(db, 'kitchenBookings'));
+  const remote = snap.val() || {};
+  for (const b of bookings) {
+    const key = String(b.id);
+    const payload = bookingPayload(b);
+    if (remote[key] && typeof remote[key].kitchenDone === 'boolean') payload.kitchenDone = remote[key].kitchenDone;
+    await update(ref(db, 'kitchenBookings/' + key), payload);
+  }
+}
+window.syncKitchenBookings = bookings => {
+  uploadLocalBookings(bookings).catch(err => {
+    console.error(err); cloudStatus('예약 전송에 실패했어. 인터넷과 Firebase 규칙을 확인해 줘.', '전송 오류');
+  });
+};
+window.removeKitchenBooking = id => {
+  if (auth.currentUser && auth.currentUser.uid === ALLOWED_UID) remove(ref(db, 'kitchenBookings/' + String(id))).catch(console.error);
+};
+window.kitchenCloudLogin = async () => {
+  const email = el('cloudEmail').value.trim();
+  const password = el('cloudPassword').value;
+  if (!email || !password) { alert('이메일과 비밀번호를 입력해 줘.'); return; }
+  try { await signInWithEmailAndPassword(auth, email, password); el('cloudPassword').value=''; }
+  catch (e) { alert('로그인에 실패했어. 이메일과 Firebase 비밀번호를 확인해 줘. (' + e.code + ')'); }
+};
+window.kitchenCloudLogout = () => signOut(auth).catch(console.error);
+setPersistence(auth, browserLocalPersistence).catch(console.error);
+onAuthStateChanged(auth, async user => {
+  if (kitchenUnsubscribe) { kitchenUnsubscribe(); kitchenUnsubscribe = null; }
+  if (!user) {
+    el('cloudLoginForm')?.classList.remove('hidden'); el('cloudSignedIn')?.classList.add('hidden');
+    cloudStatus('Firebase 이메일과 비밀번호로 로그인하면 주방과 연결돼.', '로그인 필요'); return;
+  }
+  if (user.uid !== ALLOWED_UID) {
+    await signOut(auth); alert('등록된 매장 계정이 아니야. 매장에서 만든 계정으로 로그인해 줘.'); return;
+  }
+  el('cloudLoginForm')?.classList.add('hidden'); el('cloudSignedIn')?.classList.remove('hidden');
+  if (el('cloudAccount')) el('cloudAccount').textContent = '연결 계정: ' + (user.email || '인증된 계정');
+  cloudStatus('기존 매장 예약을 주방 데이터베이스에 동기화하고 있어.', '연결 중');
+  try {
+    await uploadLocalBookings(data.bookings);
+    kitchenUnsubscribe = onValue(ref(db, 'kitchenBookings'), snap => {
+      const remote = snap.val() || {}; let changed = false;
+      for (const b of data.bookings) {
+        const r = remote[String(b.id)];
+        if (r && typeof r.kitchenDone === 'boolean' && b.kitchenDone !== r.kitchenDone) { b.kitchenDone = r.kitchenDone; changed = true; }
+      }
+      if (changed) { localStorage.setItem(KEY, JSON.stringify(data)); renderAll(); }
+      cloudStatus('매장과 주방이 실시간으로 연결됐어.', '연결됨');
+    }, err => { console.error(err); cloudStatus('데이터를 읽을 수 없어. Firebase 규칙을 확인해 줘.', '접근 오류'); });
+  } catch (e) { console.error(e); cloudStatus('초기 동기화에 실패했어. Firebase 규칙을 확인해 줘.', '동기화 오류'); }
+});
 </script>
 
 <script>
