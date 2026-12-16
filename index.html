@@ -29,8 +29,8 @@ button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:
 .primary{background:var(--green);color:white}.soft{background:var(--green2);color:var(--green)}.plain{background:#f2f5f3;color:#39443d}.danger{background:#fff0f0;color:var(--red)}
 .action{flex:1;padding:17px 10px;font-size:16px}.action small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:4px}
 .section-title{font-size:16px;font-weight:800;margin:2px 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
-.tabs button{flex:1;max-width:150px;background:transparent;color:#7b857e;padding:8px 2px;font-size:11px;border-radius:10px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;overflow-x:auto;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1 0 62px;max-width:150px;background:transparent;color:#7b857e;padding:8px 2px;font-size:11px;border-radius:10px}
 .tabs button.active{color:var(--green);background:var(--green2)}
 .tabs .ico{font-size:19px;display:block;margin-bottom:3px}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -107,13 +107,25 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
    <div class="small muted" style="margin-top:8px">주방 태블릿에서도 같은 이메일과 비밀번호로 로그인해 줘.</div>
   </div>
   <div id="cloudSignedIn" class="hidden"><div class="small" id="cloudAccount"></div><button class="plain small" style="margin-top:10px" onclick="kitchenCloudLogout()">로그아웃</button><a href="./kitchen.html" style="display:inline-block;margin:10px 0 0 8px;color:#247a55;font-size:12px;font-weight:700">주방 화면 열기 ↗</a>
-   <section class="chat-panel"><div class="chat-head"><div><b>매장 ↔ 주방 실시간 채팅</b><div class="small muted">메시지는 양쪽 태블릿에 저장돼.</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></section>
+
   </div>
  </div>
+<section id="chatPage" class="hidden">
+ <div class="panel"><section class="chat-panel"><div class="chat-head"><div><b>매장 ↔ 주방 실시간 채팅</b><div class="small muted">메시지는 양쪽 태블릿에 저장돼.</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></section></div>
+</section>
 <section id="homePage">
  <div class="panel hero">
   <div class="row between"><div><div class="eyebrow">현재 시간</div><div class="clock" id="clock">--:--:--</div><div class="date" id="fullDate"></div></div><span class="pill">매장 운영</span></div>
-  <div class="punch-layout">
+ </div>
+ <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
+ <div class="panel"><div class="row between"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance"></div></div>
+ <div class="panel"><div class="row between"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
+</section>
+
+<section id="attendancePage" class="hidden">
+ <div class="panel hero">
+  <div class="section-title">직원 출퇴근 확인</div>
+    <div class="punch-layout">
    <div class="face-box">
     <div class="eyebrow">SMART FACE CHECK</div>
     <div class="face-stage" id="faceStage">
@@ -129,15 +141,15 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div class="staff-pick-grid hidden" id="staffPickGrid"></div>
   <select id="punchStaff" class="hidden" aria-hidden="true"></select>
   <div id="punchMessage" class="small muted" style="margin-top:10px"></div>
- </div>
- <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
- <div class="panel"><div class="row between"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance"></div></div>
- <div class="panel"><div class="row between"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
-</section>
 
-<section id="attendancePage" class="hidden">
- <div class="panel"><div class="section-title">출퇴근 기록</div><div class="row"><div class="grow"><label>조회 월</label><input type="month" id="attMonth"></div><div class="grow"><label>직원</label><select id="attStaff"><option value="">전체 직원</option></select></div></div><div id="attendanceTable" class="tablewrap" style="margin-top:12px"></div></div>
+ </div>
+</section>
+<section id="workPayPage" class="hidden">
+ <div class="panel"><div class="section-title">출퇴근 시간 관리</div><div class="row"><div class="grow"><label>조회 월</label><input type="month" id="attMonth"></div><div class="grow"><label>직원</label><select id="attStaff"><option value="">전체 직원</option></select></div></div><div id="attendanceTable" class="tablewrap" style="margin-top:12px"></div></div>
  <div class="panel" id="staffAdminPanel"><div class="section-title">직원 관리 · 사장 전용</div><div class="grid2"><div><label>직원 이름</label><input id="newStaff" placeholder="이름 입력"></div><div><label>시급(원)</label><input id="newWage" type="number" min="0" placeholder="예: 12000"></div></div><button class="primary" style="width:100%;margin-top:12px" onclick="addStaff()">직원 추가</button><div id="staffList" style="margin-top:10px"></div></div>
+ <div class="panel"><div class="section-title">월별 근무 기록</div><div class="notice">출퇴근으로 저장된 시간을 직원별·날짜별로 확인할 수 있어.</div><div class="monthnav" style="margin-top:16px"><button class="plain" onclick="shiftSchedule(-1)">‹ 이전</button><strong id="scheduleMonth"></strong><button class="plain" onclick="shiftSchedule(1)">다음 ›</button></div><div id="scheduleTable" class="tablewrap"></div></div>
+ <div class="panel"><div class="section-title">급여 계산 · 사장 전용</div><label>정산 월</label><input type="month" id="payMonth" onchange="renderPay()"><div id="payContent" style="margin-top:14px"></div></div>
+ <div class="notice">급여는 기록된 근무시간과 직원별 시급을 기준으로 한 예상액이야. 휴게시간, 주휴수당, 세금 및 각종 수당은 별도 확인이 필요해.</div>
 </section>
 
 <section id="bookingPage" class="hidden">
@@ -170,14 +182,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
  <div class="panel"><div class="row between"><div class="section-title">블랙리스트 목록</div><span class="pill" id="blacklistCount">0명</span></div><div id="blacklistCustomerList"></div></div>
 </section>
 
-<section id="schedulePage" class="hidden">
- <div class="panel"><div class="section-title">월별 근무 기록</div><div class="notice">출퇴근 버튼으로 기록된 시간을 직원별·날짜별로 확인할 수 있어. 정식 교대 근무표 편집 기능은 다음 버전에 추가할 수 있어.</div><div class="monthnav" style="margin-top:16px"><button class="plain" onclick="shiftSchedule(-1)">‹ 이전</button><strong id="scheduleMonth"></strong><button class="plain" onclick="shiftSchedule(1)">다음 ›</button></div><div id="scheduleTable" class="tablewrap"></div></div>
-</section>
 
-<section id="payPage" class="hidden">
- <div class="panel"><div class="section-title">급여 계산 · 사장 전용</div><label>정산 월</label><input type="month" id="payMonth" onchange="renderPay()"><div id="payContent" style="margin-top:14px"></div></div>
- <div class="notice">현재 계산은 기록된 출근·퇴근 시간과 등록한 시급을 기준으로 한 단순 예상액이야. 휴게시간, 주휴수당, 세금 및 각종 수당은 아직 반영하지 않아.</div>
-</section>
 
 <section id="settingsPage" class="hidden">
  <div class="panel"><div class="section-title">데이터 백업 및 복원 · 사장 전용</div><p class="small muted">예약·출퇴근·직원 정보를 파일로 백업할 수 있어. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해줘.</p><button class="primary" style="width:100%" onclick="backupData()">백업 파일 내려받기</button><label>백업 파일 불러오기</label><input type="file" id="restoreFile" accept="application/json" onchange="restoreData(event)"></div>
@@ -187,11 +192,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </main>
 <nav class="tabs">
 <button class="active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>홈</button>
-<button data-page="attendance" onclick="openAdminPage('attendance')"><span class="ico">◷</span>출퇴근</button>
+<button data-page="attendance" onclick="showPage('attendance')"><span class="ico">◷</span>출퇴근</button>
 <button data-page="booking" onclick="showPage('booking')"><span class="ico">▣</span>예약</button>
+<button data-page="workPay" onclick="openAdminPage('workPay')"><span class="ico">₩</span>근무·급여</button>
+<button data-page="chat" onclick="showPage('chat')"><span class="ico">💬</span>채팅</button>
 <button data-page="customers" onclick="openAdminPage('customers')"><span class="ico">♙</span>고객</button>
-<button data-page="schedule" onclick="openAdminPage('schedule')"><span class="ico">▦</span>근무표</button>
-<button data-page="pay" onclick="openAdminPage('pay')"><span class="ico">₩</span>급여</button>
 <button data-page="settings" onclick="openAdminPage('settings')"><span class="ico">⚙</span>설정</button>
 </nav>
 </div>
@@ -225,7 +230,7 @@ const money=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
 function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();if(window.syncKitchenBookings)window.syncKitchenBookings(data.bookings);}
 function timeLabel(iso){return new Date(iso).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});}
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ko-KR',{hour12:false});$('fullDate').textContent=d.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});$('headerDate').textContent=d.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric',weekday:'short'});}
-function isAdminPage(page){return ['attendance','schedule','pay','settings','customers'].includes(page);}
+function isAdminPage(page){return ['workPay','settings','customers'].includes(page);}
 function openAdminPage(page){if(!adminUnlocked){const pin=prompt('사장 비밀번호를 입력해줘.');if(pin===null)return;const saved=localStorage.getItem(ADMIN_KEY)||'2468';if(pin!==saved){alert('비밀번호가 맞지 않아.');return;}unlockAdmin();}showPage(page);}
 function unlockAdmin(){adminUnlocked=true;$('adminButton').textContent='사장 로그아웃';if(adminTimer)clearTimeout(adminTimer);adminTimer=setTimeout(lockAdmin,5*60*1000);renderStaff();}
 function lockAdmin(){adminUnlocked=false;if(adminTimer)clearTimeout(adminTimer);$('adminButton').textContent='사장 로그인';showPage('home');renderStaff();}
@@ -339,10 +344,11 @@ let storeChatUnsubscribe = null, storeChatKnownKeys = null, storeChatSoundEnable
 const el = id => document.getElementById(id);
 function storeChatEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderStoreChat(messages){const arr=Object.entries(messages||{}).map(([id,m])=>({id,...m})).sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-40);const unread=arr.filter(m=>m.sender!=='매장'&&!(m.readBy&&m.readBy.store)).length;el('storeChatUnread').textContent='읽지 않음 '+unread;el('storeChatMessages').innerHTML=arr.length?arr.map(m=>`<div class="chat-msg ${m.sender==='매장'?'mine':''}"><b>${storeChatEsc(m.sender||'상대')}</b><div>${storeChatEsc(m.text||'')}</div><div class="chat-meta">${m.ts?new Date(m.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}${m.readBy&&m.readBy.kitchen&&m.sender==='매장'?' · 주방 읽음':''}</div></div>`).join(''):'<div class="chat-empty">아직 대화가 없어. 첫 메시지를 보내 봐!</div>';el('storeChatMessages').scrollTop=el('storeChatMessages').scrollHeight;}
-window.enableStoreChatSound=async()=>{const a=el('storeChickAudio');try{a.currentTime=0;await a.play();storeChatSoundEnabled=true;el('storeChatSoundBtn').textContent='🐥 병아리 알림 켜짐';}catch(e){alert('병아리 소리를 재생하지 못했어. 인터넷 연결을 확인해 줘.');}};
+function playChickPeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=window.storeChickCtx||(window.storeChickCtx=new C());if(c.state==='suspended')c.resume();[0,190,420].forEach((delay,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(1450,c.currentTime+delay/1000);o.frequency.exponentialRampToValueAtTime(2200,c.currentTime+delay/1000+0.075);g.gain.setValueAtTime(0.0001,c.currentTime+delay/1000);g.gain.exponentialRampToValueAtTime(0.12,c.currentTime+delay/1000+0.018);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+delay/1000+0.13);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay/1000);o.stop(c.currentTime+delay/1000+0.14);});}catch(e){console.warn('병아리 알림음 재생 실패',e);}}
+window.enableStoreChatSound=async()=>{playChickPeep();storeChatSoundEnabled=true;el('storeChatSoundBtn').textContent='🐥 병아리 알림 켜짐';};
 window.sendStoreChatMessage=async()=>{const box=el('storeChatInput'),text=box.value.trim();if(!text||!auth.currentUser)return;try{const r=push(ref(db,'storeKitchenChat/messages'));await set(r,{text,sender:'매장',ts:Date.now(),readBy:{store:true,kitchen:false}});box.value='';}catch(e){alert('메시지를 보내지 못했어. Firebase 규칙을 확인해 줘.');console.error(e);}};
 window.markStoreChatRead=async()=>{const snap=await get(ref(db,'storeKitchenChat/messages'));const msgs=snap.val()||{};const jobs=[];for(const [id,m] of Object.entries(msgs)){if(m&&m.sender!=='매장'&&!(m.readBy&&m.readBy.store))jobs.push(update(ref(db,'storeKitchenChat/messages/'+id+'/readBy'),{store:true}));}await Promise.all(jobs);};
-function startStoreChat(){if(storeChatUnsubscribe)storeChatUnsubscribe();storeChatKnownKeys=null;storeChatUnsubscribe=onValue(ref(db,'storeKitchenChat/messages'),snap=>{const msgs=snap.val()||{};const keys=new Set(Object.keys(msgs));if(storeChatKnownKeys!==null){for(const id of keys){const m=msgs[id];if(!storeChatKnownKeys.has(id)&&m&&m.sender!=='매장'&&storeChatSoundEnabled){const a=el('storeChickAudio');a.currentTime=0;a.play().catch(()=>{});}}}storeChatKnownKeys=keys;renderStoreChat(msgs);},err=>{console.error(err);el('storeChatMessages').innerHTML='<div class="chat-empty">채팅 연결 오류. Firebase 규칙을 확인해 줘.</div>';});}
+function startStoreChat(){if(storeChatUnsubscribe)storeChatUnsubscribe();storeChatKnownKeys=null;storeChatUnsubscribe=onValue(ref(db,'storeKitchenChat/messages'),snap=>{const msgs=snap.val()||{};const keys=new Set(Object.keys(msgs));if(storeChatKnownKeys!==null){for(const id of keys){const m=msgs[id];if(!storeChatKnownKeys.has(id)&&m&&m.sender!=='매장'&&storeChatSoundEnabled){playChickPeep();}}}storeChatKnownKeys=keys;renderStoreChat(msgs);},err=>{console.error(err);el('storeChatMessages').innerHTML='<div class="chat-empty">채팅 연결 오류. Firebase 규칙을 확인해 줘.</div>';});}
 function cloudStatus(message, badge='연결 대기') {
   if (el('cloudStatus')) el('cloudStatus').textContent = message;
   if (el('cloudBadge')) el('cloudBadge').textContent = badge;
@@ -424,5 +430,5 @@ if ('serviceWorker' in navigator) {
   <button type="button" class="staff-modal-cancel" onclick="closeStaffPicker()">취소</button>
  </div>
 </div>
-<audio id="storeChickAudio" preload="auto" src="https://sfxmint.com/dl/flamingo-04.mp3"></audio>
+
 </body></html>
