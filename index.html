@@ -333,7 +333,7 @@ function showCustomerBookings(phone){const matches=data.bookings.filter(b=>[phon
 function addBooking(){const date=$('bDate').value,time=$('bTime').dataset.value||'',name=$('bName').value.trim(),people=$('bPeople').value.trim();if(!date||!time||!name){alert('날짜, 예약 시간, 메뉴를 입력해줘.');return;}if(people&&Number(people)<1){alert('인원수는 1명 이상으로 입력해줘.');return;}const fields={date,time,name,phone:$('bPhone').value.trim(),landline:$('bLandline').value.trim(),people:people?Number(people):null,memo:$('bMemo').value.trim()};if(editingBookingId!==null){const target=data.bookings.find(b=>b.id===editingBookingId);if(target)Object.assign(target,fields);alert('예약 내용을 수정했어.');}else{data.bookings.push({id:Date.now(),...fields,done:false});alert('예약을 저장했어.');}selectedBookingDate=date;bookingMonth=new Date(date+'T00:00:00');cancelBookingEdit();save();}
 function editBooking(id){const b=data.bookings.find(x=>x.id===id);if(!b)return;editingBookingId=id;$('bDate').value=b.date;$('bTime').dataset.value=b.time;$('bTime').value=(Number(b.time.split(':')[0])<12?'오전 ':'오후 ')+String(Number(b.time.split(':')[0])%12||12).padStart(2,'0')+':'+b.time.split(':')[1];$('bName').value=b.name||'';$('bPhone').value=b.phone||'010-';$('bLandline').value=b.landline||'';updateCustomerStatus();$('bPeople').value=b.people??'';$('bMemo').value=b.memo||'';$('bookingSaveButton').textContent='예약 수정 저장';$('bookingCancelEdit').classList.remove('hidden');$('bookingPage').scrollIntoView({behavior:'smooth',block:'start'});}
 function cancelBookingEdit(clear=true){editingBookingId=null;$('bookingSaveButton').textContent='예약 저장';$('bookingCancelEdit').classList.add('hidden');if(clear){$('bName').value='';$('bPhone').value='010-';$('bLandline').value='';$('bMemo').value='';updateCustomerStatus();$('bPeople').value='';$('bTime').dataset.value='12:00';$('bTime').value='오후 12:00';}}
-function deleteBooking(id){if(confirm('이 예약을 삭제할까?')){if(window.removeKitchenBooking)window.removeKitchenBooking(id);data.bookings=data.bookings.filter(b=>b.id!==id);save();}}
+async function deleteBooking(id){if(!confirm('이 예약을 삭제할까?'))return;try{if(window.removeKitchenBooking)await window.removeKitchenBooking(id);data.bookings=data.bookings.filter(b=>String(b.id)!==String(id));save();}catch(err){console.error('주방 예약 취소 동기화 실패:',err);alert('주방 태블릿에 취소 내용을 전달하지 못했어. 인터넷과 Firebase 연결을 확인한 뒤 다시 시도해줘. 매장 예약은 삭제하지 않았어.');}}
 function toggleBooking(id){const b=data.bookings.find(x=>x.id===id);if(b){b.done=!b.done;save();updateCustomerStatus();}}
 function shiftBookingMonth(n){bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+n,1);renderBookings();}
 function selectBookingDate(day){selectedBookingDate=day;$('bDate').value=day;renderBookings();}
@@ -420,8 +420,12 @@ window.syncKitchenBookings = bookings => {
     console.error(err); cloudStatus('예약 전송에 실패했어. 인터넷과 Firebase 규칙을 확인해 줘.', '전송 오류');
   });
 };
-window.removeKitchenBooking = id => {
-  if (auth.currentUser && auth.currentUser.uid === ALLOWED_UID) remove(ref(db, 'kitchenBookings/' + String(id))).catch(console.error);
+window.removeKitchenBooking = async id => {
+  if (!auth.currentUser || auth.currentUser.uid !== ALLOWED_UID) throw new Error('매장 Firebase 로그인이 필요해.');
+  const bookingRef = ref(db, 'kitchenBookings/' + String(id));
+  await remove(bookingRef);
+  const check = await get(bookingRef);
+  if (check.exists()) throw new Error('주방 예약 삭제가 확인되지 않았어.');
 };
 window.kitchenCloudLogin = async () => {
   const email = el('cloudEmail').value.trim();

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'store-manager-shell-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './logo.png'];
+const CACHE_NAME = 'store-manager-shell-v2';
+const APP_SHELL = ['./', './index.html', './kitchen.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -8,7 +8,6 @@ self.addEventListener('install', (event) => {
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -16,7 +15,6 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
   })());
 });
-
 // HTML은 최신 버전을 우선 사용하고, 네트워크가 끊겼을 때만 캐시를 사용합니다.
 self.addEventListener('fetch', (event) => {
   const request = event.request;
