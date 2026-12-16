@@ -99,13 +99,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <header><div class="brand">STORE MANAGER · V18</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
 <main>
 <audio id="chickChatAudio" preload="auto" src="https://proxy.notificationsounds.com/animals/little-chicken-sound/download/file-sounds-1402-little-chicken.mp3"></audio>
-<section id="chatPage" class="hidden">
- <div class="panel"><section class="chat-panel"><div class="chat-head"><div><b>매장 ↔ 주방 실시간 채팅</b><div class="small muted">메시지는 양쪽 태블릿에 저장돼.</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></section></div><div class="small muted" style="padding:6px 4px">채팅 알림음: Little chicken · <a href="https://notificationsounds.com/animals/little-chicken-sound" target="_blank" rel="noopener">notificationsounds.com</a></div>
-</section>
 <section id="homePage">
  <div class="panel hero">
   <div class="row between"><div><div class="eyebrow">현재 시간</div><div class="clock" id="clock">--:--:--</div><div class="date" id="fullDate"></div></div><span class="pill">매장 운영</span></div>
  </div>
+ <div class="panel"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">홈 화면에서 바로 주방과 대화할 수 있어.</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
  <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
  <div class="panel"><div class="row between"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance"></div></div>
  <div class="panel"><div class="row between"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
@@ -196,7 +194,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <button data-page="attendance" onclick="showPage('attendance')"><span class="ico">◷</span>출퇴근</button>
 <button data-page="booking" onclick="showPage('booking')"><span class="ico">▣</span>예약</button>
 <button data-page="workPay" onclick="openAdminPage('workPay')"><span class="ico">₩</span>근무·급여</button>
-<button data-page="chat" onclick="showPage('chat')"><span class="ico">💬</span>채팅</button>
 <button data-page="customers" onclick="openAdminPage('customers')"><span class="ico">♙</span>고객</button>
 <button data-page="settings" onclick="openAdminPage('settings')"><span class="ico">⚙</span>설정</button>
 </nav>
