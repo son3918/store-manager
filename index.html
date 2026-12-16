@@ -92,6 +92,31 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 .chat-panel{margin-top:14px;border:1px solid #dcebe2;background:#fff;border-radius:15px;padding:14px}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-messages{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}.chat-msg{max-width:88%;padding:9px 11px;border-radius:13px;background:#f1f4f2;align-self:flex-start;word-break:break-word}.chat-msg.mine{background:#e7f5ec;align-self:flex-end}.chat-meta{font-size:10px;color:#758078;margin-top:4px}.chat-compose{display:flex;gap:8px;align-items:flex-end}.chat-compose textarea{flex:1;min-width:0;min-height:42px;max-height:100px;padding:10px;border:1px solid #dfe7e1;border-radius:10px;font:inherit;resize:vertical}.chat-compose button{white-space:nowrap}.chat-unread{font-size:11px;font-weight:800;color:#b33b3b;background:#fff0ed;border-radius:20px;padding:5px 8px}.chat-tools{display:flex;gap:6px;align-items:center}.chat-empty{font-size:12px;color:#7c8780;text-align:center;padding:18px}
 
+
+/* 홈 화면: 한눈에 보는 компакт한 매장 현황판 */
+.home-dashboard{display:flex;flex-direction:column;gap:10px}
+.home-topline{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 5px}
+.home-clock{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.home-clock .clock{font-size:23px;letter-spacing:-.6px;margin:0;font-variant-numeric:tabular-nums}
+.home-clock .date{font-size:11px}
+.home-stats{gap:7px;margin:0}
+.home-stats .stat{padding:8px 10px;border:1px solid #edf1ed}
+.home-stats .stat b{font-size:16px;margin-top:3px}
+.home-stats .stat span{font-size:10px}
+.home-attendance,.home-bookings,.home-chat{margin:0;padding:12px;min-width:0}
+.home-panel-head .section-title{font-size:14px;margin:0}
+.home-attendance .item{padding:7px 0}
+.home-attendance .item .small{font-size:10px}
+.home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.home-columns .chat-panel{padding:0;border:0;background:transparent}
+.home-chat .chat-head{align-items:flex-start}
+.home-chat .chat-head b{font-size:13px}
+.home-chat .chat-messages{height:210px;max-height:210px;overflow:auto;margin:9px 0}
+.home-chat .chat-compose textarea{font-size:13px}
+.home-bookings .item{padding:9px 0}
+.home-bookings .item b{font-size:12px}
+@media(max-width:560px){.home-columns{grid-template-columns:1fr}.home-chat .chat-messages{height:180px;max-height:180px}}
+
 </style>
 </head>
 <body>
@@ -99,14 +124,14 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <header><div class="brand">STORE MANAGER · V18</div><div class="headrow"><h1>우리 매장 관리</h1><div class="row"><div class="today" id="headerDate"></div><button class="plain small" id="adminButton" onclick="adminAction()">사장 로그인</button></div></div></header>
 <main>
 <audio id="chickChatAudio" preload="auto" src="https://proxy.notificationsounds.com/animals/little-chicken-sound/download/file-sounds-1402-little-chicken.mp3"></audio>
-<section id="homePage">
- <div class="panel hero">
-  <div class="row between"><div><div class="eyebrow">현재 시간</div><div class="clock" id="clock">--:--:--</div><div class="date" id="fullDate"></div></div><span class="pill">매장 운영</span></div>
+<section id="homePage" class="home-dashboard">
+ <div class="home-topline"><div class="home-clock"><span class="eyebrow">현재 시간</span><b class="clock" id="clock">--:--:--</b><span class="date" id="fullDate"></span></div><span class="pill">매장 운영 중</span></div>
+ <div class="statgrid home-stats"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
+ <div class="panel home-attendance"><div class="row between home-panel-head"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance" class="attendance-compact"></div></div>
+ <div class="home-columns">
+  <div class="panel home-bookings"><div class="row between home-panel-head"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
+  <div class="panel home-chat"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">주방과 바로 대화하기</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
  </div>
- <div class="panel"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">홈 화면에서 바로 주방과 대화할 수 있어.</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
- <div class="statgrid" style="margin-bottom:14px"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
- <div class="panel"><div class="row between"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance"></div></div>
- <div class="panel"><div class="row between"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
 </section>
 
 <section id="attendancePage" class="hidden">
@@ -207,6 +232,31 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </div>
 <style>
 .time-modal{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}.time-modal.hidden{display:none!important}.time-card{width:min(430px,100%);background:#fff;border-radius:20px;padding:22px;box-shadow:0 15px 50px #0003}.time-title{font-size:18px;font-weight:800;margin-bottom:18px}.time-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.time-controls label{margin:0 0 7px}.time-controls select{font-size:18px;padding:13px 8px;text-align:center}.time-preview{text-align:center;font-size:27px;font-weight:800;color:var(--green);padding:22px 0 16px}.time-actions{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line);padding-top:14px}.time-actions button{min-width:92px}
+
+/* 홈 화면: 한눈에 보는 компакт한 매장 현황판 */
+.home-dashboard{display:flex;flex-direction:column;gap:10px}
+.home-topline{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 5px}
+.home-clock{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.home-clock .clock{font-size:23px;letter-spacing:-.6px;margin:0;font-variant-numeric:tabular-nums}
+.home-clock .date{font-size:11px}
+.home-stats{gap:7px;margin:0}
+.home-stats .stat{padding:8px 10px;border:1px solid #edf1ed}
+.home-stats .stat b{font-size:16px;margin-top:3px}
+.home-stats .stat span{font-size:10px}
+.home-attendance,.home-bookings,.home-chat{margin:0;padding:12px;min-width:0}
+.home-panel-head .section-title{font-size:14px;margin:0}
+.home-attendance .item{padding:7px 0}
+.home-attendance .item .small{font-size:10px}
+.home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.home-columns .chat-panel{padding:0;border:0;background:transparent}
+.home-chat .chat-head{align-items:flex-start}
+.home-chat .chat-head b{font-size:13px}
+.home-chat .chat-messages{height:210px;max-height:210px;overflow:auto;margin:9px 0}
+.home-chat .chat-compose textarea{font-size:13px}
+.home-bookings .item{padding:9px 0}
+.home-bookings .item b{font-size:12px}
+@media(max-width:560px){.home-columns{grid-template-columns:1fr}.home-chat .chat-messages{height:180px;max-height:180px}}
+
 </style>
 <script>
 const KEY='storeManagerV1';
