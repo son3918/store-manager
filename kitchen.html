@@ -26,32 +26,32 @@ header{margin-bottom:10px}h1{font-size:20px}
 .chat-compose textarea{font-size:15px}
 @media(max-width:600px){.wrap{padding:9px}.reservation-list{grid-template-columns:1fr;max-height:42vh}.chat-messages{height:180px;max-height:180px}header button{padding:9px 10px}}
 
-/* 앱 내부 화면보호기 */
-#kitchenSaver{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px;background:radial-gradient(ellipse at center,#20242a 0%,#090b0e 68%,#000 100%);color:#fff;cursor:pointer;}
-#kitchenSaver.show{display:flex}
-#kitchenSaver .m-mark{display:flex;align-items:center;gap:0;height:82px;filter:drop-shadow(0 8px 22px #0009)}
-#kitchenSaver .m-letter{font-family:Arial Black,Arial,sans-serif;font-size:100px;font-weight:1000;font-style:italic;line-height:.8;letter-spacing:-13px;color:#f5f6f7;margin-right:18px}
-#kitchenSaver .m-stripes{display:flex;gap:5px;align-items:center;height:68px;transform:skew(-25deg)}
-#kitchenSaver .m-stripes i{display:block;width:22px;height:68px}
-#kitchenSaver .m-stripes i:nth-child(1){background:#55a9dc}
-#kitchenSaver .m-stripes i:nth-child(2){background:#3155a4}
-#kitchenSaver .m-stripes i:nth-child(3){background:#e9edf2}
-#kitchenSaver .saver-clock{font-size:clamp(48px,10vw,90px);font-weight:300;letter-spacing:5px;font-variant-numeric:tabular-nums;color:#f3f5f7}
-#kitchenSaver .saver-date{font-size:clamp(14px,2.8vw,21px);letter-spacing:3px;color:#aab2bd}
-#kitchenSaver .saver-hint{position:absolute;bottom:22px;color:#69717c;font-size:12px;letter-spacing:1px}
+/* 앱 내부 화면보호기: 화면은 켜 두고 30분 무조작 시 표시 */
+#kitchenSaver{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at center,#20252b 0%,#090b0e 72%);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;text-align:center;touch-action:manipulation}
+#kitchenSaver.hidden{display:none!important}
+.saver-mark{display:flex;align-items:center;gap:9px;height:76px}
+.saver-stripe{width:25px;height:70px;transform:skew(-24deg);border-radius:2px}
+.saver-stripe.blue{background:#168bd2}.saver-stripe.navy{background:#164c87}.saver-stripe.red{background:#d62f3d}
+.saver-m{font-size:76px;line-height:1;font-weight:950;font-style:italic;letter-spacing:-9px;margin-left:5px}
+.saver-brand{font-size:14px;letter-spacing:8px;font-weight:700;color:#c8cdd2;margin-left:8px}
+#saverClock{font-size:clamp(54px,12vw,100px);font-weight:300;letter-spacing:2px;font-variant-numeric:tabular-nums;margin-top:18px}
+#saverDate{font-size:clamp(15px,3vw,22px);color:#aeb5bd;letter-spacing:2px}
+.saver-hint{position:absolute;bottom:26px;color:#737c86;font-size:12px}
 
 </style></head><body><div class="wrap">
+<div id="kitchenSaver" class="hidden" aria-label="주방 대기 화면" onclick="wakeKitchenBoard()">
+  <div class="saver-mark"><span class="saver-stripe blue"></span><span class="saver-stripe navy"></span><span class="saver-stripe red"></span><span class="saver-m">M</span></div>
+  <div class="saver-brand">M POWER</div>
+  <div id="saverClock">00:00</div>
+  <div id="saverDate"></div>
+  <div class="saver-hint">화면을 터치하면 주방 화면으로 돌아갑니다</div>
+</div>
+
 <audio id="roosterAudio" preload="none" src="https://slapalert.com/assets/sounds/rooster.2dab0a44.mp3"></audio>
 <audio id="chickChatAudio" preload="auto" src="https://proxy.notificationsounds.com/animals/little-chicken-sound/download/file-sounds-1402-little-chicken.mp3"></audio>
 <header><div><div class="muted">STORE KITCHEN</div><h1>주방 예약 확인</h1><div class="muted" id="connection">Firebase 연결 대기 중</div></div><button class="plain" onclick="location.href='./index.html'">매장관리로</button></header>
 <section class="panel login" id="loginPanel"><h2 style="margin:0 0 6px">주방 로그인</h2><div class="muted">매장관리 태블릿에서 등록한 Firebase 계정을 사용해 줘.</div><label>이메일</label><input id="email" type="email" autocomplete="username" placeholder="등록한 이메일"><label>비밀번호</label><input id="password" type="password" autocomplete="current-password" placeholder="Firebase 비밀번호"><button class="primary" style="width:100%;margin-top:14px" onclick="login()">로그인</button></section>
 <main id="mainPanel" class="hidden"><section class="reservation-panel"><div class="reservation-head"><div><b id="todayLabel">오늘 예약</b><div class="muted">새 예약은 자동으로 여기에 표시돼.</div></div><div class="row"><button class="plain" id="soundButton" onclick="enableSound()">🔔 예약 알림</button><button class="plain" onclick="logout()">로그아웃</button></div></div><div class="list-title">조리 대기 <span id="pendingCount">0건</span></div><div id="pendingList" class="reservation-list"><div class="empty">예약을 불러오는 중이야.</div></div><div class="list-title">조리 완료 <span id="doneCount">0건</span></div><div id="doneList" class="reservation-list"><div class="empty">아직 완료된 예약이 없어.</div></div></section><section class="chat-panel"><div class="chat-head"><div><b>매장 ↔ 주방 채팅</b><div class="muted">실시간으로 메시지를 주고받을 수 있어.</div></div><div class="chat-tools"><span class="chat-unread" id="kitchenChatUnread">읽지 않음 0</span><button class="plain" id="kitchenChatSoundBtn" onclick="enableKitchenChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="kitchenChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain" onclick="markKitchenChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="kitchenChatInput" placeholder="매장에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendKitchenChatMessage()">전송</button></div></section></main>
-<div id="kitchenSaver" aria-label="주방 대기 화면" onclick="wakeKitchenDisplay('화면 터치')">
-  <div class="m-mark"><span class="m-letter">M</span><span class="m-stripes"><i></i><i></i><i></i></span></div>
-  <div class="saver-clock" id="saverClock">00:00</div>
-  <div class="saver-date" id="saverDate"></div>
-  <div class="saver-hint">STORE KITCHEN · 화면을 터치하면 돌아갑니다</div>
-</div>
 </div>
 
 <script type="module">
@@ -60,6 +60,18 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPe
 import { getDatabase, ref, onValue, update, get, push, set } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyA6sDp1u4KmV1deYFe4BKlgyaftme-Hl8k",authDomain:"store-kitchen-link.firebaseapp.com",databaseURL:"https://store-kitchen-link-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"store-kitchen-link",storageBucket:"store-kitchen-link.firebasestorage.app",messagingSenderId:"254230111545",appId:"1:254230111545:web:aadda492cfe544d4e1f4e8"};
 const ALLOWED_UID="JxOWbOBbUEf96VJzGWuBIPXPiPl2";const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getDatabase(app);let stop=null;let knownBookingIds=null;let soundEnabled=false;let chatStop=null,chatKnownKeys=null,chatSoundEnabled=false;const $=id=>document.getElementById(id);
+let saverTimer=null,saverClockTimer=null,wakeLock=null;
+const SAVER_IDLE_MS=30*60*1000;
+function updateSaverClock(){const d=new Date();$('saverClock').textContent=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});$('saverDate').textContent=d.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}
+function showKitchenSaver(){if(!auth.currentUser)return;$('kitchenSaver').classList.remove('hidden');updateSaverClock();if(!saverClockTimer)saverClockTimer=setInterval(updateSaverClock,1000);}
+function hideKitchenSaver(){ $('kitchenSaver').classList.add('hidden'); }
+function resetSaverTimer(){if(!auth.currentUser)return;clearTimeout(saverTimer);hideKitchenSaver();saverTimer=setTimeout(showKitchenSaver,SAVER_IDLE_MS);}
+window.wakeKitchenBoard=()=>resetSaverTimer();
+async function keepKitchenScreenAwake(){if(!('wakeLock' in navigator)||document.visibilityState!=='visible')return;try{if(!wakeLock||wakeLock.released){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}}catch(e){console.warn('화면 켜짐 유지 요청 실패',e);}}
+function releaseKitchenScreenLock(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}}
+['pointerdown','keydown','touchstart'].forEach(type=>document.addEventListener(type,resetSaverTimer,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&auth.currentUser){keepKitchenScreenAwake();resetSaverTimer();}else{releaseKitchenScreenLock();}});
+
 window.login=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){alert('이메일과 비밀번호를 입력해 줘.');return;}try{await signInWithEmailAndPassword(auth,email,password);$('password').value='';}catch(e){alert('로그인에 실패했어. 이메일과 비밀번호를 확인해 줘. ('+e.code+')');}};
 window.logout=()=>signOut(auth);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -69,21 +81,7 @@ function playChickPeep(){const audio=$('chickChatAudio');if(!audio)return;try{au
 window.enableKitchenChatSound=async()=>{playChickPeep();chatSoundEnabled=true;$('kitchenChatSoundBtn').textContent='🐥 병아리 알림 켜짐';};
 window.sendKitchenChatMessage=async()=>{const box=$('kitchenChatInput'),text=box.value.trim();if(!text||!auth.currentUser)return;try{const r=push(ref(db,'storeKitchenChat/messages'));await set(r,{text,sender:'주방',ts:Date.now(),readBy:{store:false,kitchen:true}});box.value='';}catch(e){alert('메시지를 보내지 못했어. Firebase 규칙을 확인해 줘.');console.error(e);}};
 window.markKitchenChatRead=async()=>{const snap=await get(ref(db,'storeKitchenChat/messages'));const msgs=snap.val()||{};const jobs=[];for(const [id,m] of Object.entries(msgs)){if(m&&m.sender!=='주방'&&!(m.readBy&&m.readBy.kitchen))jobs.push(update(ref(db,'storeKitchenChat/messages/'+id+'/readBy'),{kitchen:true}));}await Promise.all(jobs);};
-function startKitchenChat(){if(chatStop)chatStop();chatKnownKeys=null;chatStop=onValue(ref(db,'storeKitchenChat/messages'),snap=>{const msgs=snap.val()||{};const keys=new Set(Object.keys(msgs));if(chatKnownKeys!==null){for(const id of keys){const m=msgs[id];if(!chatKnownKeys.has(id)&&m&&m.sender!=='주방'){wakeKitchenDisplay('메시지');if(chatSoundEnabled)playChickPeep();}}}chatKnownKeys=keys;renderKitchenChat(msgs);},err=>{console.error(err);$('kitchenChatMessages').innerHTML='<div class="chat-empty">채팅 연결 오류. Firebase 규칙을 확인해 줘.</div>';});}
-
-
-// 30분 무조작 시 앱 내부 BMW M 대기화면, 이벤트 발생 시 주방 보드로 복귀
-const KITCHEN_IDLE_MS=30*60*1000;
-const KITCHEN_RETURN_MS=2*60*1000;
-let kitchenIdleTimer=null,kitchenReturnTimer=null,saverClockTimer=null,kitchenWakeLock=null;
-async function requestKitchenWakeLock(){if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||!auth.currentUser)return;try{if(kitchenWakeLock&&!kitchenWakeLock.released)return;kitchenWakeLock=await navigator.wakeLock.request('screen');kitchenWakeLock.addEventListener('release',()=>{kitchenWakeLock=null;});}catch(e){console.warn('화면 켜짐 유지 기능을 사용할 수 없어',e);}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&auth.currentUser)requestKitchenWakeLock();});
-function updateSaverClock(){const n=new Date();$('saverClock').textContent=n.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});$('saverDate').textContent=n.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}
-function showKitchenSaver(){if(!$('mainPanel')||$('mainPanel').classList.contains('hidden'))return;$('kitchenSaver').classList.add('show');updateSaverClock();if(saverClockTimer)clearInterval(saverClockTimer);saverClockTimer=setInterval(updateSaverClock,1000);}
-function hideKitchenSaver(){if($('kitchenSaver'))$('kitchenSaver').classList.remove('show');if(saverClockTimer){clearInterval(saverClockTimer);saverClockTimer=null;}}
-function resetKitchenIdle(){if(kitchenIdleTimer)clearTimeout(kitchenIdleTimer);kitchenIdleTimer=setTimeout(showKitchenSaver,KITCHEN_IDLE_MS);}
-window.wakeKitchenDisplay=function(reason){hideKitchenSaver();if(kitchenReturnTimer)clearTimeout(kitchenReturnTimer);if(reason&&reason!=='화면 터치'){kitchenReturnTimer=setTimeout(showKitchenSaver,KITCHEN_RETURN_MS);}resetKitchenIdle();};
-['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{if($('kitchenSaver')&&$('kitchenSaver').classList.contains('show'))return;resetKitchenIdle();},{passive:true}));
+function startKitchenChat(){if(chatStop)chatStop();chatKnownKeys=null;chatStop=onValue(ref(db,'storeKitchenChat/messages'),snap=>{const msgs=snap.val()||{};const keys=new Set(Object.keys(msgs));if(chatKnownKeys!==null){for(const id of keys){const m=msgs[id];if(!chatKnownKeys.has(id)&&m&&m.sender!=='주방'){resetSaverTimer();if(chatSoundEnabled)playChickPeep();}}}chatKnownKeys=keys;renderKitchenChat(msgs);},err=>{console.error(err);$('kitchenChatMessages').innerHTML='<div class="chat-empty">채팅 연결 오류. Firebase 규칙을 확인해 줘.</div>';});}
 
 function todayString(){const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');}
 function crow(){if(!soundEnabled)return;const audio=$('roosterAudio');if(!audio)return;audio.currentTime=0;audio.play().catch(e=>console.warn('닭 울음 재생 실패',e));}
@@ -92,5 +90,5 @@ function render(records){const today=todayString();const list=Object.entries(rec
 window.markDone=async id=>{try{await update(ref(db,'kitchenBookings/'+String(id)),{kitchenDone:true,kitchenDoneAt:Date.now()});}catch(e){alert('완료 상태를 저장하지 못했어. 인터넷 연결을 확인해 줘.');console.error(e);}};
 
 setPersistence(auth,browserLocalPersistence).catch(console.error);
-onAuthStateChanged(auth,user=>{if(stop){stop();stop=null;}if(chatStop){chatStop();chatStop=null;}knownBookingIds=null;if(!user){$('loginPanel').classList.remove('hidden');$('mainPanel').classList.add('hidden');$('connection').textContent='로그인이 필요해';hideKitchenSaver();if(kitchenIdleTimer)clearTimeout(kitchenIdleTimer);if(kitchenReturnTimer)clearTimeout(kitchenReturnTimer);if(kitchenWakeLock){kitchenWakeLock.release().catch(()=>{});kitchenWakeLock=null;}return;}if(user.uid!==ALLOWED_UID){signOut(auth);alert('등록된 매장 계정이 아니야.');return;}$('loginPanel').classList.add('hidden');$('mainPanel').classList.remove('hidden');$('connection').textContent='매장 태블릿과 실시간 연결됨';requestKitchenWakeLock();resetKitchenIdle();startKitchenChat();stop=onValue(ref(db,'kitchenBookings'),snap=>{const records=snap.val()||{};const ids=new Set(Object.keys(records).filter(id=>records[id]&&records[id].date===todayString()));if(knownBookingIds!==null){for(const id of ids){if(!knownBookingIds.has(id)){wakeKitchenDisplay('예약');crow();break;}}}knownBookingIds=ids;render(records);},err=>{$('connection').textContent='데이터 접근 오류: Firebase 규칙을 확인해 줘';console.error(err);});});
+onAuthStateChanged(auth,user=>{if(stop){stop();stop=null;}if(chatStop){chatStop();chatStop=null;}knownBookingIds=null;clearTimeout(saverTimer);clearInterval(saverClockTimer);saverClockTimer=null;hideKitchenSaver();releaseKitchenScreenLock();if(!user){$('loginPanel').classList.remove('hidden');$('mainPanel').classList.add('hidden');$('connection').textContent='로그인이 필요해';return;}if(user.uid!==ALLOWED_UID){signOut(auth);alert('등록된 매장 계정이 아니야.');return;}$('loginPanel').classList.add('hidden');$('mainPanel').classList.remove('hidden');$('connection').textContent='매장 태블릿과 실시간 연결됨';keepKitchenScreenAwake();resetSaverTimer();startKitchenChat();stop=onValue(ref(db,'kitchenBookings'),snap=>{const records=snap.val()||{};const ids=new Set(Object.keys(records).filter(id=>records[id]&&records[id].date===todayString()));if(knownBookingIds!==null){for(const id of ids){if(!knownBookingIds.has(id)){resetSaverTimer();crow();break;}}}knownBookingIds=ids;render(records);},err=>{$('connection').textContent='데이터 접근 오류: Firebase 규칙을 확인해 줘';console.error(err);});});
 </script></body></html>
