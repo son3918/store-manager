@@ -37,6 +37,7 @@ button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:
 .stat{background:#f7f9f7;border-radius:13px;padding:12px}.stat b{display:block;font-size:20px;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}
 .item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}
 .pill{font-size:11px;border-radius:30px;padding:5px 8px;background:var(--green2);color:var(--green);font-weight:700}
+.pill.kitchen-done{background:#fee2e2;color:#b91c1c}
 .empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.grid2>div{min-width:0;display:flex;flex-direction:column}.grid2>div>label{min-height:18px;margin:12px 0 6px;line-height:18px}.grid2>div>input,.grid2>div>select{height:46px;min-width:0}
 .hidden{display:none!important}
@@ -125,7 +126,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .closing-music .music-controls{gap:5px;margin-top:6px;flex-wrap:nowrap}
 .closing-music .music-controls button{flex:1 1 0}
 .closing-music .music-controls #stopClosingBtn{flex:0 0 auto}
-.closing-schedule{margin-top:7px;padding-top:6px;border-top:1px solid #e5eee8}.closing-days{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.closing-days label,.closing-skip{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#46534b}.closing-days input,.closing-skip input{width:14px;height:14px;margin:0;accent-color:#27834b}.closing-skip{margin-top:7px;font-weight:600}
 
 </style>
 </head>
@@ -148,13 +148,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
       <button type="button" class="primary small" id="playFarewellBtn">▶ 또 만나요</button>
       <button type="button" class="primary small" id="playClockoutBtn">▶ 퇴근하겠습니다</button>
       <button type="button" class="danger small" id="stopClosingBtn">■ 정지</button>
-     </div>
-     <div class="closing-schedule">
-      <div class="small"><b>자동 재생 요일</b> <span class="muted">(선택한 요일만 재생)</span></div>
-      <div class="closing-days" id="closingDays">
-       <label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label>
-      </div>
-      <label class="closing-skip"><input type="checkbox" id="skipClosingToday"> 오늘만 자동 재생 끄기</label>
      </div>
      <input id="farewellFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
      <input id="clockoutFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
@@ -419,7 +412,7 @@ function renderBookings(){
  const f=selectedBookingDate;
  $('bookingListTitle').textContent=f+' 예약';
  const list=data.bookings.filter(b=>b.date===f).sort((a,b)=>a.time.localeCompare(b.time));
- $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
+ $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span><span class="pill ${b.kitchenDone?'kitchen-done':''}">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
 }
 function completedShifts(month,staffId=''){const arr=[];const sorted=[...data.punches].sort((a,b)=>a.ts-b.ts);const open={};for(const p of sorted){if(!p.date.startsWith(month)|| (staffId&&p.staffId!==Number(staffId)))continue;const key=p.staffId;if(p.type==='출근')open[key]=p;else if(open[key]){const start=open[key];const actualHours=Math.max(0,(p.ts-start.ts)/3600000);const startDate=new Date(start.ts),endDate=new Date(p.ts);const opening=new Date(startDate);opening.setHours(11,0,0,0);const payStart=Math.max(start.ts,opening.getTime());const payStartRounded=Math.floor(payStart/600000)*600000;const payEndRounded=Math.ceil(p.ts/600000)*600000;const payHours=Math.max(0,(payEndRounded-payStartRounded)/3600000);arr.push({staffId:key,date:start.date,start:start.ts,end:p.ts,hours:actualHours,payHours});delete open[key];}}return arr;}
 function renderAttendance(){const m=$('attMonth').value||nowKey().slice(0,7),sid=$('attStaff').value;const rows=data.punches.filter(p=>p.date.startsWith(m)&&(!sid||p.staffId===Number(sid))).sort((a,b)=>b.ts-a.ts);$('attendanceTable').innerHTML=rows.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>구분</th><th>시간</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.date}</td><td>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</td><td>${p.type}</td><td>${timeLabel(p.ts)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">해당 월 기록이 없어.</div>';}
@@ -556,17 +549,12 @@ if ('serviceWorker' in navigator) {
  const audio=document.getElementById('closingMusicAudio');
  const status=document.getElementById('closingMusicStatus');
  const names={farewell:'또 만나요',clockout:'퇴근하겠습니다'};
- const DAYS_KEY='storeClosingMusicDaysV1', SKIP_KEY='storeClosingMusicSkipDayV1';
- const dayChecks=[...document.querySelectorAll('#closingDays input[type=checkbox]')];
- let enabledDays=[0,1,2,3,4,5,6], tracks={}, firedDay={}, activeTrack=null;
- function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
- function loadSchedule(){try{const saved=JSON.parse(localStorage.getItem(DAYS_KEY));if(Array.isArray(saved))enabledDays=saved.map(Number).filter(n=>n>=0&&n<=6)}catch(e){}dayChecks.forEach(c=>c.checked=enabledDays.includes(Number(c.value)));$id('skipClosingToday').checked=localStorage.getItem(SKIP_KEY)===todayKey();refreshStatus()}
- function saveDays(){enabledDays=dayChecks.filter(c=>c.checked).map(c=>Number(c.value));localStorage.setItem(DAYS_KEY,JSON.stringify(enabledDays));refreshStatus()}
- function refreshStatus(){const skip=localStorage.getItem(SKIP_KEY)===todayKey();status.textContent=skip?'오늘 자동 재생 꺼짐':'20:50 또 만나요 · 21:00 퇴근하겠습니다';}
+ let tracks={}, firedDay={}, activeTrack=null;
  const $id=id=>document.getElementById(id);
  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putTrack(key,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({blob:file,name:file.name},key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getTracks(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),out={};for(const k of Object.keys(names)){const q=st.get(k);q.onsuccess=()=>out[k]=q.result||null;}tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+ function refreshStatus(){status.textContent='20:50 또 만나요 · 21:00 퇴근하겠습니다';}
  async function load(){try{tracks=await getTracks();refreshStatus()}catch(e){status.textContent='음악 저장을 사용할 수 없어';console.error(e)}}
  async function choose(key,inputId){$id(inputId).click();}
  async function onFile(key,file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){alert('MP3 음악 파일을 선택해 줘.');return}try{await putTrack(key,file);tracks[key]={blob:file,name:file.name};refreshStatus();status.textContent=names[key]+' 저장 완료';}catch(e){alert('음악 파일 저장에 실패했어. 저장 공간을 확인해 줘.');console.error(e)}}
@@ -579,12 +567,10 @@ if ('serviceWorker' in navigator) {
  $id('playFarewellBtn').addEventListener('click',()=>play('farewell'));
  $id('playClockoutBtn').addEventListener('click',()=>play('clockout'));
  $id('stopClosingBtn').addEventListener('click',stop);
- dayChecks.forEach(c=>c.addEventListener('change',saveDays));
- $id('skipClosingToday').addEventListener('change',e=>{if(e.target.checked)localStorage.setItem(SKIP_KEY,todayKey());else localStorage.removeItem(SKIP_KEY);refreshStatus()});
  audio.addEventListener('ended',()=>{activeTrack=null;status.textContent='재생 완료'});
  // 매일 지정 시각에 각 곡을 한 번만 재생. 사용자가 정지해도 같은 날 자동 재시작하지 않음.
- setInterval(()=>{const d=new Date(),day=todayKey(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(localStorage.getItem(SKIP_KEY)===day||!enabledDays.includes(d.getDay()))return;if(hm==='20:50'&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell')}if(hm==='21:00'&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout')}},1000);
- loadSchedule();load();
+ setInterval(()=>{const d=new Date(),day=d.toLocaleDateString('en-CA'),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(hm==='20:50'&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell')}if(hm==='21:00'&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout')}},1000);
+ load();
 })();
 </script>
 
