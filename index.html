@@ -125,6 +125,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .closing-music .music-controls{gap:5px;margin-top:6px;flex-wrap:nowrap}
 .closing-music .music-controls button{flex:1 1 0}
 .closing-music .music-controls #stopClosingBtn{flex:0 0 auto}
+.closing-schedule{margin-top:7px;padding-top:6px;border-top:1px solid #e5eee8}.closing-days{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.closing-days label,.closing-skip{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#46534b}.closing-days input,.closing-skip input{width:14px;height:14px;margin:0;accent-color:#27834b}.closing-skip{margin-top:7px;font-weight:600}
 
 </style>
 </head>
@@ -147,6 +148,13 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
       <button type="button" class="primary small" id="playFarewellBtn">▶ 또 만나요</button>
       <button type="button" class="primary small" id="playClockoutBtn">▶ 퇴근하겠습니다</button>
       <button type="button" class="danger small" id="stopClosingBtn">■ 정지</button>
+     </div>
+     <div class="closing-schedule">
+      <div class="small"><b>자동 재생 요일</b> <span class="muted">(선택한 요일만 재생)</span></div>
+      <div class="closing-days" id="closingDays">
+       <label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label>
+      </div>
+      <label class="closing-skip"><input type="checkbox" id="skipClosingToday"> 오늘만 자동 재생 끄기</label>
      </div>
      <input id="farewellFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
      <input id="clockoutFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
@@ -548,12 +556,17 @@ if ('serviceWorker' in navigator) {
  const audio=document.getElementById('closingMusicAudio');
  const status=document.getElementById('closingMusicStatus');
  const names={farewell:'또 만나요',clockout:'퇴근하겠습니다'};
- let tracks={}, firedDay={}, activeTrack=null;
+ const DAYS_KEY='storeClosingMusicDaysV1', SKIP_KEY='storeClosingMusicSkipDayV1';
+ const dayChecks=[...document.querySelectorAll('#closingDays input[type=checkbox]')];
+ let enabledDays=[0,1,2,3,4,5,6], tracks={}, firedDay={}, activeTrack=null;
+ function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function loadSchedule(){try{const saved=JSON.parse(localStorage.getItem(DAYS_KEY));if(Array.isArray(saved))enabledDays=saved.map(Number).filter(n=>n>=0&&n<=6)}catch(e){}dayChecks.forEach(c=>c.checked=enabledDays.includes(Number(c.value)));$id('skipClosingToday').checked=localStorage.getItem(SKIP_KEY)===todayKey();refreshStatus()}
+ function saveDays(){enabledDays=dayChecks.filter(c=>c.checked).map(c=>Number(c.value));localStorage.setItem(DAYS_KEY,JSON.stringify(enabledDays));refreshStatus()}
+ function refreshStatus(){const skip=localStorage.getItem(SKIP_KEY)===todayKey();status.textContent=skip?'오늘 자동 재생 꺼짐':'20:50 또 만나요 · 21:00 퇴근하겠습니다';}
  const $id=id=>document.getElementById(id);
  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putTrack(key,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({blob:file,name:file.name},key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getTracks(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),out={};for(const k of Object.keys(names)){const q=st.get(k);q.onsuccess=()=>out[k]=q.result||null;}tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=()=>{db.close();reject(tx.error)}})}
- function refreshStatus(){status.textContent='20:50 또 만나요 · 21:00 퇴근하겠습니다';}
  async function load(){try{tracks=await getTracks();refreshStatus()}catch(e){status.textContent='음악 저장을 사용할 수 없어';console.error(e)}}
  async function choose(key,inputId){$id(inputId).click();}
  async function onFile(key,file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){alert('MP3 음악 파일을 선택해 줘.');return}try{await putTrack(key,file);tracks[key]={blob:file,name:file.name};refreshStatus();status.textContent=names[key]+' 저장 완료';}catch(e){alert('음악 파일 저장에 실패했어. 저장 공간을 확인해 줘.');console.error(e)}}
@@ -566,10 +579,12 @@ if ('serviceWorker' in navigator) {
  $id('playFarewellBtn').addEventListener('click',()=>play('farewell'));
  $id('playClockoutBtn').addEventListener('click',()=>play('clockout'));
  $id('stopClosingBtn').addEventListener('click',stop);
+ dayChecks.forEach(c=>c.addEventListener('change',saveDays));
+ $id('skipClosingToday').addEventListener('change',e=>{if(e.target.checked)localStorage.setItem(SKIP_KEY,todayKey());else localStorage.removeItem(SKIP_KEY);refreshStatus()});
  audio.addEventListener('ended',()=>{activeTrack=null;status.textContent='재생 완료'});
  // 매일 지정 시각에 각 곡을 한 번만 재생. 사용자가 정지해도 같은 날 자동 재시작하지 않음.
- setInterval(()=>{const d=new Date(),day=d.toLocaleDateString('en-CA'),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(hm==='20:50'&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell')}if(hm==='21:00'&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout')}},1000);
- load();
+ setInterval(()=>{const d=new Date(),day=todayKey(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(localStorage.getItem(SKIP_KEY)===day||!enabledDays.includes(d.getDay()))return;if(hm==='20:50'&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell')}if(hm==='21:00'&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout')}},1000);
+ loadSchedule();load();
 })();
 </script>
 
