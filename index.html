@@ -117,6 +117,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .home-bookings .item b{font-size:12px}
 @media(max-width:560px){.home-columns{grid-template-columns:1fr}.home-chat .chat-messages{height:180px;max-height:180px}}
 
+
 </style>
 </head>
 <body>
@@ -125,12 +126,15 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <main>
 <audio id="chickChatAudio" preload="auto" src="https://proxy.notificationsounds.com/animals/little-chicken-sound/download/file-sounds-1402-little-chicken.mp3"></audio>
 <section id="homePage" class="home-dashboard">
- <div class="home-topline"><div class="home-clock"><span class="eyebrow">현재 시간</span><b class="clock" id="clock">--:--:--</b><span class="date" id="fullDate"></span></div><span class="pill">매장 운영 중</span></div>
- <div class="statgrid home-stats"><div class="stat"><span>오늘 출근</span><b id="todayCount">0명</b></div><div class="stat"><span>오늘 예약</span><b id="todayBookings">0건</b></div><div class="stat"><span>이번 달 근무</span><b id="monthHours">0시간</b></div></div>
- <div class="panel home-attendance"><div class="row between home-panel-head"><div class="section-title">오늘 출퇴근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance" class="attendance-compact"></div></div>
  <div class="home-columns">
-  <div class="panel home-bookings"><div class="row between home-panel-head"><div class="section-title">오늘 예약</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
-  <div class="panel home-chat"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">주방과 바로 대화하기</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
+  <div class="home-left">
+   <div class="panel home-summary"><div class="home-summary-line"><div><span class="eyebrow">오늘 예약</span><b id="todayBookings" class="home-booking-count">0건</b></div><div class="home-clock"><span class="eyebrow">현재 시간</span><b class="clock" id="clock">--:--:--</b></div></div><div class="date" id="fullDate"></div></div>
+   <div class="panel home-bookings"><div class="row between home-panel-head"><div class="section-title">예약 현황</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
+  </div>
+  <div class="home-right">
+   <div class="panel home-attendance"><div class="row between home-panel-head"><div class="section-title">출근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance" class="home-staff-grid"></div></div>
+   <div class="panel home-chat"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">주방과 바로 대화하기</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="enableStoreChatSound()">🐥 소리 켜기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
+  </div>
  </div>
 </section>
 
@@ -257,6 +261,33 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .home-bookings .item b{font-size:12px}
 @media(max-width:560px){.home-columns{grid-template-columns:1fr}.home-chat .chat-messages{height:180px;max-height:180px}}
 
+/* 홈 대시보드: 좌우 동일 폭, 양쪽 세로 구성 */
+.home-dashboard{display:block}
+.home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.home-left,.home-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.home-summary{margin:0;padding:13px 14px}
+.home-summary-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-summary-line>div{display:flex;align-items:baseline;gap:8px;min-width:0}
+.home-booking-count{font-size:22px;color:var(--green);white-space:nowrap}
+.home-clock{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap}
+.home-clock .clock{font-size:22px;letter-spacing:-.6px;margin:0;font-variant-numeric:tabular-nums}
+.home-summary .date{font-size:10px;margin-top:5px}
+.home-attendance,.home-bookings,.home-chat{margin:0;padding:12px;min-width:0}
+.home-panel-head .section-title{font-size:14px;margin:0}
+.home-staff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(48px,auto));gap:7px}
+.home-staff-tile{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:6px 3px;border:1px solid var(--line);border-radius:11px;background:#f5f7f5;color:#58635c;font-size:12px;font-weight:750;text-align:center;overflow-wrap:anywhere}
+.home-staff-tile.checked-in{background:#e1f3e8;border:1px solid #23945b;color:#176b40}
+.home-staff-tile.empty-staff{visibility:hidden}
+.home-chat .chat-panel{padding:0;border:0;background:transparent}
+.home-chat .chat-head{align-items:flex-start}
+.home-chat .chat-head b{font-size:13px}
+.home-chat .chat-messages{height:210px;max-height:210px;overflow:auto;margin:9px 0}
+.home-chat .chat-compose textarea{font-size:13px}
+.home-bookings .item{padding:9px 0}
+.home-bookings .item b{font-size:12px}
+@media(max-width:560px){.home-columns{grid-template-columns:1fr}.home-staff-grid{grid-template-rows:repeat(2,minmax(48px,auto))}.home-chat .chat-messages{height:180px;max-height:180px}}
+
+
 </style>
 <script>
 const KEY='storeManagerV1';
@@ -362,7 +393,7 @@ function renderAttendance(){const m=$('attMonth').value||nowKey().slice(0,7),sid
 function renderSchedule(){const m=dateKey(scheduleDate).slice(0,7);$('scheduleMonth').textContent=scheduleDate.getFullYear()+'년 '+(scheduleDate.getMonth()+1)+'월';const shifts=completedShifts(m);$('scheduleTable').innerHTML=shifts.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>출근</th><th>퇴근</th><th>근무</th></tr></thead><tbody>${shifts.map(s=>`<tr><td>${s.date}</td><td>${esc(data.staff.find(x=>x.id===s.staffId)?.name||'삭제된 직원')}</td><td>${timeLabel(s.start)}</td><td>${timeLabel(s.end)}</td><td>${s.hours.toFixed(1)}시간</td></tr>`).join('')}</tbody></table>`:'<div class="empty">이번 달 완료된 근무 기록이 없어.</div>';}
 function shiftSchedule(n){scheduleDate=new Date(scheduleDate.getFullYear(),scheduleDate.getMonth()+n,1);renderSchedule();}
 function renderPay(){if(!adminUnlocked){$('payContent').innerHTML='<div class="empty">사장 로그인 후 급여를 확인할 수 있어.</div>';return;}const m=$('payMonth').value||nowKey().slice(0,7);const shifts=completedShifts(m);$('payContent').innerHTML=data.staff.map(s=>{const own=shifts.filter(x=>x.staffId===s.id),hours=own.reduce((a,x)=>a+(x.payHours??x.hours),0),actualHours=own.reduce((a,x)=>a+x.hours,0),amount=hours*s.wage;return `<div class="item"><div class="row between"><b>${esc(s.name)}</b><span class="pill">${money(amount)}</span></div><div class="small muted" style="margin-top:6px">급여 인정 ${hours.toFixed(2)}시간 · 실제 근무 ${actualHours.toFixed(2)}시간 · 시급 ${money(s.wage)} · ${own.length}회</div></div>`}).join('')||'<div class="empty">직원을 먼저 등록해줘.</div>';}
-function renderHome(){const day=nowKey(),month=day.slice(0,7);const todays=data.punches.filter(p=>p.date===day&&p.type==='출근');$('todayCount').textContent=new Set(todays.map(p=>p.staffId)).size+'명';const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const hours=completedShifts(month).filter(s=>s.date===day).reduce((a,s)=>a+s.hours,0);$('monthHours').textContent=hours.toFixed(1)+'시간';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const entries=Object.values(last);$('todayAttendance').innerHTML=entries.length?entries.map(p=>`<div class="item row between"><div><b>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</b><div class="small muted">${timeLabel(p.ts)}</div></div><span class="pill">${p.type}</span></div>`).join(''):'<div class="empty">아직 출퇴근 기록이 없어.</div>';$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,5).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>';}
+function renderHome(){const day=nowKey();const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const staff=data.staff.slice(0,6);$('todayAttendance').innerHTML=Array.from({length:6},(_,i)=>{const person=staff[i];if(!person)return '<div class="home-staff-tile empty-staff" aria-hidden="true"></div>';const latest=last[person.id];const active=latest?.type==='출근';return `<div class="home-staff-tile${active?' checked-in':''}">${esc(person.name)}</div>`;}).join('');$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,8).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>'; }
 function renderAll(){renderStaff();renderHome();renderAttendance();renderBookings();renderSchedule();renderPay();renderCustomers();}
 function backupData(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='우리매장관리_백업_'+nowKey()+'.json';a.click();URL.revokeObjectURL(url);}
 function restoreData(e){if(!adminUnlocked){alert('사장 로그인이 필요해.');e.target.value='';return;}const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.staff)||!Array.isArray(d.punches)||!Array.isArray(d.bookings))throw Error();if(confirm('현재 데이터를 백업 파일 내용으로 바꿀까?')){data=d;save();alert('복원이 완료됐어.');}}catch(err){alert('올바른 백업 파일이 아니야.');}};reader.readAsText(file);}
