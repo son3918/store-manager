@@ -119,9 +119,12 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 
 
-.closing-music{margin-top:12px;padding:11px;border-radius:13px;background:#f7faf8;border:1px solid #e5eee8}
-.closing-music button{padding:9px 11px;font-size:12px}
+.closing-music{margin-top:9px;padding:8px 9px;border-radius:11px;background:#f7faf8;border:1px solid #e5eee8}
+.closing-music button{padding:7px 9px;font-size:11px;white-space:nowrap}
 .closing-music .row>*{min-width:0}
+.closing-music .music-controls{gap:5px;margin-top:6px;flex-wrap:nowrap}
+.closing-music .music-controls button{flex:1 1 0}
+.closing-music .music-controls #stopClosingBtn{flex:0 0 auto}
 
 </style>
 </head>
@@ -135,15 +138,14 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div class="home-left">
    <div class="panel home-summary"><div class="home-summary-line"><div><span class="eyebrow">오늘 예약</span><b id="todayBookings" class="home-booking-count">0건</b></div><div class="home-clock"><span class="eyebrow">현재 시간</span><b class="clock" id="clock">--:--:--</b></div></div><div class="date" id="fullDate"></div>
     <div class="closing-music">
-     <div class="row between"><b>🎵 마감 음악</b><span id="closingMusicStatus" class="small muted">음악 파일을 등록해 주세요</span></div>
-     <div class="small muted" style="margin:6px 0 9px">20:50 또 만나요 / 21:00 퇴근하겠습니다</div>
+     <div class="row between"><b>🎵 마감 음악</b><span id="closingMusicStatus" class="small muted">20:50 또 만나요 · 21:00 퇴근하겠습니다</span></div>
      <div class="row" style="gap:6px;flex-wrap:wrap">
       <button type="button" class="soft small" id="chooseFarewellBtn">또 만나요 파일 선택</button>
       <button type="button" class="soft small" id="chooseClockoutBtn">퇴근하겠습니다 파일 선택</button>
      </div>
-     <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
-      <button type="button" class="primary small" id="playFarewellBtn">▶ 또 만나요 재생</button>
-      <button type="button" class="primary small" id="playClockoutBtn">▶ 퇴근하겠습니다 재생</button>
+     <div class="row music-controls">
+      <button type="button" class="primary small" id="playFarewellBtn">▶ 또 만나요</button>
+      <button type="button" class="primary small" id="playClockoutBtn">▶ 퇴근하겠습니다</button>
       <button type="button" class="danger small" id="stopClosingBtn">■ 정지</button>
      </div>
      <input id="farewellFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
@@ -551,7 +553,7 @@ if ('serviceWorker' in navigator) {
  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putTrack(key,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({blob:file,name:file.name},key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getTracks(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),out={};for(const k of Object.keys(names)){const q=st.get(k);q.onsuccess=()=>out[k]=q.result||null;}tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=()=>{db.close();reject(tx.error)}})}
- function refreshStatus(){const a=tracks.farewell?'✓ 또 만나요':'또 만나요 미등록',b=tracks.clockout?'✓ 퇴근하겠습니다':'퇴근하겠습니다 미등록';status.textContent=a+' · '+b;}
+ function refreshStatus(){status.textContent='20:50 또 만나요 · 21:00 퇴근하겠습니다';}
  async function load(){try{tracks=await getTracks();refreshStatus()}catch(e){status.textContent='음악 저장을 사용할 수 없어';console.error(e)}}
  async function choose(key,inputId){$id(inputId).click();}
  async function onFile(key,file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){alert('MP3 음악 파일을 선택해 줘.');return}try{await putTrack(key,file);tracks[key]={blob:file,name:file.name};refreshStatus();status.textContent=names[key]+' 저장 완료';}catch(e){alert('음악 파일 저장에 실패했어. 저장 공간을 확인해 줘.');console.error(e)}}
