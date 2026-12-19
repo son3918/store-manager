@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f8f6"><title>주방 예약 확인</title>
 <style>
-:root{--green:#247a55;--pale:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}.wrap{max-width:900px;margin:auto;padding:18px 14px 40px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}h1{font-size:23px;margin:0}.muted{color:var(--muted);font-size:12px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{background:var(--pale);color:var(--green);border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800}.pill.done-pill{background:#ffe8e8;color:#c62828;border:1px solid #f3b7b7}label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #dfe7e1;border-radius:11px;font-size:16px}button{border:0;border-radius:12px;padding:13px 15px;font-weight:800;font-size:14px;cursor:pointer}.primary{background:var(--green);color:white}.plain{background:#f2f5f3;color:#39443d}.login{max-width:480px;margin:40px auto}.booking{border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0;background:#fff}.booking.done{background:#f4f7f5;opacity:.78}.time{font-size:20px;font-weight:900;color:var(--green)}.menu{font-size:21px;font-weight:850;margin:7px 0}.meta{font-size:13px;color:#657169;line-height:1.6}.memo{margin-top:8px;padding:9px;background:#f7f9f7;border-radius:10px;font-size:13px}.complete{width:100%;margin-top:12px;background:var(--green);color:#fff}.complete:disabled{background:#e8eee9;color:#647068}.empty{text-align:center;color:var(--muted);padding:30px 10px}.hidden{display:none!important}.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.counts span{font-size:12px;padding:6px 9px;border-radius:20px;background:#f2f5f3}
+:root{--green:#247a55;--pale:#eaf5ef;--ink:#202522;--muted:#7c8780;--line:#e8ede9;--bg:#f6f8f6;--red:#c94b4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}.wrap{max-width:900px;margin:auto;padding:18px 14px 40px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}h1{font-size:23px;margin:0}.muted{color:var(--muted);font-size:12px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{background:var(--pale);color:var(--green);border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800}.pill.done-pill{background:#ffe8e8;color:#c62828;border:1px solid #f3b7b7}label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #dfe7e1;border-radius:11px;font-size:16px}button{border:0;border-radius:12px;padding:13px 15px;font-weight:800;font-size:14px;cursor:pointer}.primary{background:var(--green);color:white}.plain{background:#f2f5f3;color:#39443d}.login{max-width:480px;margin:40px auto}.booking{border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0;background:#fff}.booking.done{background:#f4f7f5;opacity:.78}.time{font-size:20px;font-weight:900;color:var(--green)}.menu{font-size:21px;font-weight:850;margin:7px 0}.meta{font-size:13px;color:#657169;line-height:1.6}.memo{margin-top:8px;padding:9px;background:#f7f9f7;border-radius:10px;font-size:13px}.booking-actions{display:flex;gap:8px;margin-top:10px}
+.booking-actions button{flex:1;min-width:0;margin:0;padding:11px 8px}
+.complete{width:100%;background:var(--green);color:#fff}
+.complete:disabled{background:#e8eee9;color:#647068}
+.cancel-complete{background:#fff0f0;color:#bd3030;border:1px solid #efc1c1}
+.cancel-complete:disabled{background:#f3f4f3;color:#a0a6a1;border:1px solid #e5e8e5}.empty{text-align:center;color:var(--muted);padding:30px 10px}.hidden{display:none!important}.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.counts span{font-size:12px;padding:6px 9px;border-radius:20px;background:#f2f5f3}
 
 .chat-panel{margin-top:14px;border:1px solid #dcebe2;background:#fff;border-radius:15px;padding:14px}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-messages{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}.chat-msg{max-width:88%;padding:9px 11px;border-radius:13px;background:#f1f4f2;align-self:flex-start;word-break:break-word}.chat-msg.mine{background:#e7f5ec;align-self:flex-end}.chat-meta{font-size:10px;color:#758078;margin-top:4px}.chat-compose{display:flex;gap:8px;align-items:flex-end}.chat-compose textarea{flex:1;min-width:0;min-height:42px;max-height:100px;padding:10px;border:1px solid #dfe7e1;border-radius:10px;font:inherit;resize:vertical}.chat-compose button{white-space:nowrap}.chat-unread{font-size:11px;font-weight:800;color:#b33b3b;background:#fff0ed;border-radius:20px;padding:5px 8px}.chat-tools{display:flex;gap:6px;align-items:center}.chat-empty{font-size:12px;color:#7c8780;text-align:center;padding:18px}
 
@@ -14,8 +19,12 @@ header{margin-bottom:10px}h1{font-size:20px}
 .reservation-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;max-height:46vh;overflow:auto;padding:1px}
 .booking{margin:0;padding:12px;border-radius:12px}
 .booking.done{background:#f4f7f5;opacity:.82}
-.complete{width:100%;margin-top:10px;background:var(--green);color:#fff;padding:11px}
+.booking-actions{display:flex;gap:8px;margin-top:10px}
+.booking-actions button{flex:1;min-width:0;padding:11px 8px}
+.complete{width:100%;background:var(--green);color:#fff;padding:11px}
 .complete:disabled{background:#e8eee9;color:#647068}
+.cancel-complete{background:#fff0f0;color:#bd3030;border:1px solid #efc1c1}
+.cancel-complete:disabled{background:#f3f4f3;color:#a0a6a1;border:1px solid #e5e8e5}
 .list-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;margin:12px 0 7px}
 .list-title:first-child{margin-top:2px}
 .list-title span{font-size:11px;color:var(--muted);background:#f2f5f3;border-radius:20px;padding:4px 8px}
@@ -25,6 +34,23 @@ header{margin-bottom:10px}h1{font-size:20px}
 .chat-messages{height:190px;max-height:190px;overflow:auto}
 .chat-compose textarea{font-size:15px}
 @media(max-width:600px){.wrap{padding:9px}.reservation-list{grid-template-columns:1fr;max-height:42vh}.chat-messages{height:180px;max-height:180px}header button{padding:9px 10px}}
+/* 세로형 주방 태블릿 레이아웃 */
+@media(orientation:portrait){
+  .wrap{max-width:760px;padding:10px 12px 16px}
+  header{gap:8px;margin-bottom:9px}
+  h1{font-size:19px}
+  #mainPanel{gap:10px}
+  .reservation-panel{padding:11px}
+  .reservation-list{grid-template-columns:minmax(0,1fr);max-height:39vh;gap:8px}
+  .booking{padding:11px}
+  .booking .time{font-size:17px}
+  .booking .menu{font-size:18px}
+  .booking-actions{gap:7px}
+  .booking-actions button{font-size:13px;padding:12px 6px}
+  .chat-panel{padding:10px}
+  .chat-messages{height:150px;max-height:150px}
+  .chat-compose textarea{min-height:40px}
+}
 
 /* 앱 내부 화면보호기: 화면은 켜 두고 30분 무조작 시 표시 */
 #kitchenSaver{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at center,#20252b 0%,#090b0e 72%);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;text-align:center;touch-action:manipulation}
@@ -86,8 +112,9 @@ function startKitchenChat(){if(chatStop)chatStop();chatKnownKeys=null;chatStop=o
 function todayString(){const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');}
 function crow(){if(!soundEnabled)return;const audio=$('roosterAudio');if(!audio)return;audio.currentTime=0;audio.play().catch(e=>console.warn('닭 울음 재생 실패',e));}
 window.enableSound=async()=>{try{const audio=$('roosterAudio');soundEnabled=true;audio.currentTime=0;await audio.play();$('soundButton').textContent='🐓 꼬끼오 알림 켜짐';}catch(e){soundEnabled=false;alert('닭 울음소리를 불러오지 못했어. 인터넷 연결을 확인하고 다시 눌러 줘.');}};
-function render(records){const today=todayString();const list=Object.entries(records||{}).map(([key,b])=>({...b,id:b.id??key})).filter(b=>b.date===today).sort((a,b)=>(a.time||'').localeCompare(b.time||''));const pending=list.filter(b=>!b.kitchenDone),done=list.filter(b=>b.kitchenDone);$('todayLabel').textContent=today+' · 오늘 예약 '+list.length+'건';$('pendingCount').textContent=pending.length+'건';$('doneCount').textContent=done.length+'건';const card=(b,isDone)=>`<article class="booking ${isDone?'done':''}"><div class="row"><div class="time">${esc(b.time||'시간 미정')}</div><span class="pill ${isDone?'done-pill':''}">${isDone?'조리 완료':'조리 대기'}</span></div><div class="menu">${esc(b.name||'메뉴 미입력')}</div><div class="meta">${b.people?esc(b.people)+'명':''}</div>${b.memo?`<div class="memo">요청사항: ${esc(b.memo)}</div>`:''}<button class="complete" ${isDone?'disabled':''} onclick="markDone('${esc(String(b.id))}')">${isDone?'완료 처리됨':'조리 완료'}</button></article>`;$('pendingList').innerHTML=pending.map(b=>card(b,false)).join('')||'<div class="empty">조리 대기 예약이 없어.</div>';$('doneList').innerHTML=done.map(b=>card(b,true)).join('')||'<div class="empty">아직 완료된 예약이 없어.</div>';}
+function render(records){const today=todayString();const list=Object.entries(records||{}).map(([key,b])=>({...b,id:b.id??key})).filter(b=>b.date===today).sort((a,b)=>(a.time||'').localeCompare(b.time||''));const pending=list.filter(b=>!b.kitchenDone),done=list.filter(b=>b.kitchenDone);$('todayLabel').textContent=today+' · 오늘 예약 '+list.length+'건';$('pendingCount').textContent=pending.length+'건';$('doneCount').textContent=done.length+'건';const card=(b,isDone)=>`<article class="booking ${isDone?'done':''}"><div class="row"><div class="time">${esc(b.time||'시간 미정')}</div><span class="pill ${isDone?'done-pill':''}">${isDone?'조리 완료':'조리 대기'}</span></div><div class="menu">${esc(b.name||'메뉴 미입력')}</div><div class="meta">${b.people?esc(b.people)+'명':''}</div>${b.memo?`<div class="memo">요청사항: ${esc(b.memo)}</div>`:''}<div class="booking-actions"><button class="complete" ${isDone?'disabled':''} onclick="markDone('${esc(String(b.id))}')">조리 완료</button><button class="cancel-complete" ${isDone?'':'disabled'} onclick="cancelDone('${esc(String(b.id))}')">완료 취소</button></div></article>`;$('pendingList').innerHTML=pending.map(b=>card(b,false)).join('')||'<div class="empty">조리 대기 예약이 없어.</div>';$('doneList').innerHTML=done.map(b=>card(b,true)).join('')||'<div class="empty">아직 완료된 예약이 없어.</div>';}
 window.markDone=async id=>{try{await update(ref(db,'kitchenBookings/'+String(id)),{kitchenDone:true,kitchenDoneAt:Date.now()});}catch(e){alert('완료 상태를 저장하지 못했어. 인터넷 연결을 확인해 줘.');console.error(e);}};
+window.cancelDone=async id=>{if(!confirm('이 예약의 조리 완료를 취소하고 대기 목록으로 되돌릴까?'))return;try{await update(ref(db,'kitchenBookings/'+String(id)),{kitchenDone:false,kitchenDoneAt:null});}catch(e){alert('완료 취소를 저장하지 못했어. 인터넷 연결을 확인해 줘.');console.error(e);}};
 
 setPersistence(auth,browserLocalPersistence).catch(console.error);
 onAuthStateChanged(auth,user=>{if(stop){stop();stop=null;}if(chatStop){chatStop();chatStop=null;}knownBookingIds=null;clearTimeout(saverTimer);clearInterval(saverClockTimer);saverClockTimer=null;hideKitchenSaver();releaseKitchenScreenLock();if(!user){$('loginPanel').classList.remove('hidden');$('mainPanel').classList.add('hidden');$('connection').textContent='로그인이 필요해';return;}if(user.uid!==ALLOWED_UID){signOut(auth);alert('등록된 매장 계정이 아니야.');return;}$('loginPanel').classList.add('hidden');$('mainPanel').classList.remove('hidden');$('connection').textContent='매장 태블릿과 실시간 연결됨';keepKitchenScreenAwake();resetSaverTimer();startKitchenChat();stop=onValue(ref(db,'kitchenBookings'),snap=>{const records=snap.val()||{};const ids=new Set(Object.keys(records).filter(id=>records[id]&&records[id].date===todayString()));if(knownBookingIds!==null){for(const id of ids){if(!knownBookingIds.has(id)){resetSaverTimer();crow();break;}}}knownBookingIds=ids;render(records);},err=>{$('connection').textContent='데이터 접근 오류: Firebase 규칙을 확인해 줘';console.error(err);});});
