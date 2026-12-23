@@ -37,7 +37,6 @@ button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:
 .stat{background:#f7f9f7;border-radius:13px;padding:12px}.stat b{display:block;font-size:20px;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}
 .item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}
 .pill{font-size:11px;border-radius:30px;padding:5px 8px;background:var(--green2);color:var(--green);font-weight:700}
-.pill.kitchen-done{background:#ffe3e3;color:#d92d20;border:1px solid #f5a3a3}
 .empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.grid2>div{min-width:0;display:flex;flex-direction:column}.grid2>div>label{min-height:18px;margin:12px 0 6px;line-height:18px}.grid2>div>input,.grid2>div>select{height:46px;min-width:0}
 .hidden{display:none!important}
@@ -126,7 +125,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .closing-music .music-controls{gap:5px;margin-top:6px;flex-wrap:nowrap}
 .closing-music .music-controls button{flex:1 1 0}
 .closing-music .music-controls #stopClosingBtn{flex:0 0 auto}
-.closing-schedule{margin-top:7px;padding-top:6px;border-top:1px solid #e5eee8}.closing-days{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.closing-days label,.closing-skip{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#46534b}.closing-days input,.closing-skip input{width:14px;height:14px;margin:0;accent-color:#27834b}.closing-skip{margin-top:7px;font-weight:600}
 
 </style>
 </head>
@@ -138,10 +136,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <section id="homePage" class="home-dashboard">
  <div class="home-columns">
   <div class="home-left">
-   <div class="panel home-attendance"><div class="row between home-panel-head"><div class="section-title">출근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance" class="home-staff-grid"></div></div>
+   <div class="panel home-chat"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">주방과 바로 대화하기</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="toggleStoreChatSound()">🐥 끄기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button><button class="danger small" onclick="clearStoreChat()">전체 글 삭제</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
    <div class="panel home-bookings"><div class="row between home-panel-head"><div class="section-title">예약 현황</div><button class="plain small" onclick="showPage('booking')">예약 관리</button></div><div id="todayBookingList"></div></div>
   </div>
   <div class="home-right">
+   <div class="panel home-attendance"><div class="row between home-panel-head"><div class="section-title">출근 현황</div><button class="plain small" onclick="showPage('attendance')">전체 보기</button></div><div id="todayAttendance" class="home-staff-grid"></div></div>
    <div class="panel home-summary"><div class="home-summary-line"><div><span class="eyebrow">오늘 예약</span><b id="todayBookings" class="home-booking-count">0건</b></div><div class="home-clock"><span class="eyebrow">현재 시간</span><b class="clock" id="clock">--:--:--</b></div></div><div class="date" id="fullDate"></div>
     <div class="closing-music">
      <div class="row between"><b>🎵 마감 음악</b><span id="closingMusicStatus" class="small muted">20:50 또 만나요 · 21:00 퇴근하겠습니다</span></div>
@@ -154,19 +153,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
       <button type="button" class="primary small" id="playClockoutBtn">▶ 퇴근하겠습니다</button>
       <button type="button" class="danger small" id="stopClosingBtn">■ 정지</button>
      </div>
-     <div class="closing-schedule">
-      <div class="small"><b>자동 재생 요일</b> <span class="muted">(선택한 요일만 재생)</span></div>
-      <div class="closing-days" id="closingDays">
-       <label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label>
-      </div>
-      <label class="closing-skip"><input type="checkbox" id="skipClosingToday"> 오늘만 자동 재생 끄기</label>
-     </div>
      <input id="farewellFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
      <input id="clockoutFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
      <audio id="closingMusicAudio" preload="auto"></audio>
     </div>
    </div>
-   <div class="panel home-chat"><div class="chat-panel" style="margin-top:0"><div class="chat-head"><div><b>매장 ↔ 주방 메시지</b><div class="small muted">주방과 바로 대화하기</div></div><div class="chat-tools"><span class="chat-unread" id="storeChatUnread">읽지 않음 0</span><button class="plain small" id="storeChatSoundBtn" onclick="toggleStoreChatSound()">🐥 끄기</button></div></div><div class="chat-messages" id="storeChatMessages"><div class="chat-empty">채팅 연결 대기 중</div></div><div class="chat-tools" style="justify-content:flex-end;margin-bottom:8px"><button class="plain small" onclick="markStoreChatRead()">읽음 처리</button><button class="danger small" onclick="clearStoreChat()">전체 글 삭제</button></div><div class="chat-compose"><textarea id="storeChatInput" placeholder="주방에 보낼 메시지" rows="1"></textarea><button class="primary" onclick="sendStoreChatMessage()">전송</button></div></div></div>
   </div>
  </div>
 </section>
@@ -319,11 +310,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .home-bookings .item{padding:9px 0}
 .home-bookings .item b{font-size:12px}
 @media(max-width:560px){.home-columns{grid-template-columns:1fr}.home-staff-grid{grid-template-rows:repeat(2,minmax(48px,auto))}.home-chat .chat-messages{height:180px;max-height:180px}}
-/* 왼쪽 칼럼: 예약 현황 창이 남는 세로 공간을 채우고, 목록은 창 안에서 스크롤 */
-.home-left{contain:size}
-.home-left .home-bookings{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.home-left .home-bookings #todayBookingList{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-@media(max-width:560px){.home-left{contain:none}.home-left .home-bookings{flex:none;overflow:visible}.home-left .home-bookings #todayBookingList{overflow:visible}}
 
 
 </style>
@@ -425,14 +411,14 @@ function renderBookings(){
  const f=selectedBookingDate;
  $('bookingListTitle').textContent=f+' 예약';
  const list=data.bookings.filter(b=>b.date===f).sort((a,b)=>a.time.localeCompare(b.time));
- $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span><span class="pill${b.kitchenDone?' kitchen-done':''}">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
+ $('bookingList').innerHTML=list.map(b=>`<div class="item"><div class="row between"><b>${esc(b.time)} · ${esc(b.name)}</b><span class="pill">${b.done?'방문 완료':'예약'}</span><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div><div class="small muted" style="margin-top:5px">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div>${b.memo?`<div class="small" style="margin-top:5px">${esc(b.memo)}</div>`:''}<div class="row" style="margin-top:9px"><button class="plain small" onclick="editBooking(${b.id})">수정</button><button class="soft small" onclick="toggleBooking(${b.id})">${b.done?'완료 취소':'방문 완료'}</button><button class="danger small" onclick="deleteBooking(${b.id})">삭제</button></div></div>`).join('')||'<div class="empty">이 날짜에는 예약이 없어.</div>';
 }
 function completedShifts(month,staffId=''){const arr=[];const sorted=[...data.punches].sort((a,b)=>a.ts-b.ts);const open={};for(const p of sorted){if(!p.date.startsWith(month)|| (staffId&&p.staffId!==Number(staffId)))continue;const key=p.staffId;if(p.type==='출근')open[key]=p;else if(open[key]){const start=open[key];const actualHours=Math.max(0,(p.ts-start.ts)/3600000);const startDate=new Date(start.ts),endDate=new Date(p.ts);const opening=new Date(startDate);opening.setHours(11,0,0,0);const payStart=Math.max(start.ts,opening.getTime());const payStartRounded=Math.floor(payStart/600000)*600000;const payEndRounded=Math.ceil(p.ts/600000)*600000;const payHours=Math.max(0,(payEndRounded-payStartRounded)/3600000);arr.push({staffId:key,date:start.date,start:start.ts,end:p.ts,hours:actualHours,payHours});delete open[key];}}return arr;}
 function renderAttendance(){const m=$('attMonth').value||nowKey().slice(0,7),sid=$('attStaff').value;const rows=data.punches.filter(p=>p.date.startsWith(m)&&(!sid||p.staffId===Number(sid))).sort((a,b)=>b.ts-a.ts);$('attendanceTable').innerHTML=rows.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>구분</th><th>시간</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.date}</td><td>${esc(data.staff.find(s=>s.id===p.staffId)?.name||'삭제된 직원')}</td><td>${p.type}</td><td>${timeLabel(p.ts)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">해당 월 기록이 없어.</div>';}
 function renderSchedule(){const m=dateKey(scheduleDate).slice(0,7);$('scheduleMonth').textContent=scheduleDate.getFullYear()+'년 '+(scheduleDate.getMonth()+1)+'월';const shifts=completedShifts(m);$('scheduleTable').innerHTML=shifts.length?`<table><thead><tr><th>날짜</th><th>직원</th><th>출근</th><th>퇴근</th><th>근무</th></tr></thead><tbody>${shifts.map(s=>`<tr><td>${s.date}</td><td>${esc(data.staff.find(x=>x.id===s.staffId)?.name||'삭제된 직원')}</td><td>${timeLabel(s.start)}</td><td>${timeLabel(s.end)}</td><td>${s.hours.toFixed(1)}시간</td></tr>`).join('')}</tbody></table>`:'<div class="empty">이번 달 완료된 근무 기록이 없어.</div>';}
 function shiftSchedule(n){scheduleDate=new Date(scheduleDate.getFullYear(),scheduleDate.getMonth()+n,1);renderSchedule();}
 function renderPay(){if(!adminUnlocked){$('payContent').innerHTML='<div class="empty">사장 로그인 후 급여를 확인할 수 있어.</div>';return;}const m=$('payMonth').value||nowKey().slice(0,7);const shifts=completedShifts(m);$('payContent').innerHTML=data.staff.map(s=>{const own=shifts.filter(x=>x.staffId===s.id),hours=own.reduce((a,x)=>a+(x.payHours??x.hours),0),actualHours=own.reduce((a,x)=>a+x.hours,0),amount=hours*s.wage;return `<div class="item"><div class="row between"><b>${esc(s.name)}</b><span class="pill">${money(amount)}</span></div><div class="small muted" style="margin-top:6px">급여 인정 ${hours.toFixed(2)}시간 · 실제 근무 ${actualHours.toFixed(2)}시간 · 시급 ${money(s.wage)} · ${own.length}회</div></div>`}).join('')||'<div class="empty">직원을 먼저 등록해줘.</div>';}
-function renderHome(){const day=nowKey();const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const staff=data.staff.slice(0,6);$('todayAttendance').innerHTML=Array.from({length:6},(_,i)=>{const person=staff[i];if(!person)return '<div class="home-staff-tile empty-staff" aria-hidden="true"></div>';const latest=last[person.id];const active=latest?.type==='출근';return `<button type="button" class="home-staff-tile${active?' checked-in':''}" onclick="openAttendanceForStaff(${person.id})" aria-label="${esc(person.name)} 출퇴근 스캔 화면">${esc(person.name)}</button>`;}).join('');$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill${b.kitchenDone?' kitchen-done':''}">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>'; }
+function renderHome(){const day=nowKey();const books=data.bookings.filter(b=>b.date===day);$('todayBookings').textContent=books.length+'건';const last={};data.punches.filter(p=>p.date===day).sort((a,b)=>a.ts-b.ts).forEach(p=>last[p.staffId]=p);const staff=data.staff.slice(0,6);$('todayAttendance').innerHTML=Array.from({length:6},(_,i)=>{const person=staff[i];if(!person)return '<div class="home-staff-tile empty-staff" aria-hidden="true"></div>';const latest=last[person.id];const active=latest?.type==='출근';return `<button type="button" class="home-staff-tile${active?' checked-in':''}" onclick="openAttendanceForStaff(${person.id})" aria-label="${esc(person.name)} 출퇴근 스캔 화면">${esc(person.name)}</button>`;}).join('');$('todayBookingList').innerHTML=books.length?books.sort((a,b)=>a.time.localeCompare(b.time)).slice(0,8).map(b=>`<div class="item row between"><div><b>${esc(b.time)} · ${esc(b.name)}</b><div class="small muted">${b.people?esc(b.people)+'명 ':''}${b.phone?'· '+esc(b.phone):''}${b.landline?' · 일반 '+esc(b.landline):''}</div></div><span class="pill">${b.kitchenDone?'주방 완료':'주방 대기'}</span></div>`).join(''):'<div class="empty">오늘 예약이 없어.</div>'; }
 function renderAll(){renderStaff();renderHome();renderAttendance();renderBookings();renderSchedule();renderPay();renderCustomers();}
 function backupData(){if(!adminUnlocked){alert('사장 로그인이 필요해.');return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='우리매장관리_백업_'+nowKey()+'.json';a.click();URL.revokeObjectURL(url);}
 function restoreData(e){if(!adminUnlocked){alert('사장 로그인이 필요해.');e.target.value='';return;}const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.staff)||!Array.isArray(d.punches)||!Array.isArray(d.bookings))throw Error();if(confirm('현재 데이터를 백업 파일 내용으로 바꿀까?')){data=d;save();alert('복원이 완료됐어.');}}catch(err){alert('올바른 백업 파일이 아니야.');}};reader.readAsText(file);}
@@ -562,17 +548,12 @@ if ('serviceWorker' in navigator) {
  const audio=document.getElementById('closingMusicAudio');
  const status=document.getElementById('closingMusicStatus');
  const names={farewell:'또 만나요',clockout:'퇴근하겠습니다'};
- const DAYS_KEY='storeClosingMusicDaysV1', SKIP_KEY='storeClosingMusicSkipDayV1';
- const dayChecks=[...document.querySelectorAll('#closingDays input[type=checkbox]')];
- let enabledDays=[0,1,2,3,4,5,6], tracks={}, firedDay={}, activeTrack=null;
- function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
- function loadSchedule(){try{const saved=JSON.parse(localStorage.getItem(DAYS_KEY));if(Array.isArray(saved))enabledDays=saved.map(Number).filter(n=>n>=0&&n<=6)}catch(e){}dayChecks.forEach(c=>c.checked=enabledDays.includes(Number(c.value)));$id('skipClosingToday').checked=localStorage.getItem(SKIP_KEY)===todayKey();refreshStatus()}
- function saveDays(){enabledDays=dayChecks.filter(c=>c.checked).map(c=>Number(c.value));localStorage.setItem(DAYS_KEY,JSON.stringify(enabledDays));refreshStatus()}
- function refreshStatus(){const skip=localStorage.getItem(SKIP_KEY)===todayKey();status.textContent=skip?'오늘 자동 재생 꺼짐':'20:50 또 만나요 · 21:00 퇴근하겠습니다';}
+ let tracks={}, firedDay={}, activeTrack=null;
  const $id=id=>document.getElementById(id);
  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putTrack(key,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({blob:file,name:file.name},key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getTracks(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),out={};for(const k of Object.keys(names)){const q=st.get(k);q.onsuccess=()=>out[k]=q.result||null;}tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+ function refreshStatus(){status.textContent='20:50 또 만나요 · 21:00 퇴근하겠습니다';}
  async function load(){try{tracks=await getTracks();refreshStatus()}catch(e){status.textContent='음악 저장을 사용할 수 없어';console.error(e)}}
  async function choose(key,inputId){$id(inputId).click();}
  async function onFile(key,file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){alert('MP3 음악 파일을 선택해 줘.');return}try{await putTrack(key,file);tracks[key]={blob:file,name:file.name};refreshStatus();status.textContent=names[key]+' 저장 완료';}catch(e){alert('음악 파일 저장에 실패했어. 저장 공간을 확인해 줘.');console.error(e)}}
@@ -585,12 +566,20 @@ if ('serviceWorker' in navigator) {
  $id('playFarewellBtn').addEventListener('click',()=>play('farewell'));
  $id('playClockoutBtn').addEventListener('click',()=>play('clockout'));
  $id('stopClosingBtn').addEventListener('click',stop);
- dayChecks.forEach(c=>c.addEventListener('change',saveDays));
- $id('skipClosingToday').addEventListener('change',e=>{if(e.target.checked)localStorage.setItem(SKIP_KEY,todayKey());else localStorage.removeItem(SKIP_KEY);refreshStatus()});
  audio.addEventListener('ended',()=>{activeTrack=null;status.textContent='재생 완료'});
- // 매일 지정 시각에 각 곡을 한 번만 재생. 사용자가 정지해도 같은 날 자동 재시작하지 않음.
- setInterval(()=>{const d=new Date(),day=todayKey(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(localStorage.getItem(SKIP_KEY)===day||!enabledDays.includes(d.getDay()))return;if(hm==='20:50'&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell')}if(hm==='21:00'&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout')}},1000);
- loadSchedule();load();
+ // 매일 지정 시각에 재생. 백그라운드 타이머 지연 후 복귀해도 3분 이내면 보정 재생.
+ function checkScheduledMusic(){
+  const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const minute=d.getHours()*60+d.getMinutes();
+  if(minute>=20*60+50&&minute<=20*60+53&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell');}
+  if(minute>=21*60&&minute<=21*60+3&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout');}
+ }
+ setInterval(checkScheduledMusic,1000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkScheduledMusic();});
+ window.addEventListener('focus',checkScheduledMusic);
+ window.addEventListener('pageshow',checkScheduledMusic);
+ load();
+ checkScheduledMusic();
 })();
 </script>
 
