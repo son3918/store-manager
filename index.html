@@ -203,7 +203,18 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
    <div class="panel home-music">
     <div class="closing-music">
      <div class="row between music-title-row"><b>🎵 마감 음악</b><span id="closingMusicStatus" class="small muted">20:50 또 만나요 · 21:00 퇴근하겠습니다</span></div>
-     <div class="closing-date-row"><label for="closingMusicDate">날짜 선택</label><input type="date" id="closingMusicDate"></div>
+     <div class="closing-weekdays" aria-label="마감음악 자동재생 요일">
+      <span class="weekday-caption">자동재생 요일</span>
+      <div class="weekday-options">
+       <label><input type="checkbox" class="closing-day" value="1" checked>월</label>
+       <label><input type="checkbox" class="closing-day" value="2" checked>화</label>
+       <label><input type="checkbox" class="closing-day" value="3" checked>수</label>
+       <label><input type="checkbox" class="closing-day" value="4" checked>목</label>
+       <label><input type="checkbox" class="closing-day" value="5" checked>금</label>
+       <label><input type="checkbox" class="closing-day" value="6" checked>토</label>
+       <label><input type="checkbox" class="closing-day" value="0" checked>일</label>
+      </div>
+     </div>
      <div class="row music-file-row">
       <button type="button" class="soft small" id="chooseFarewellBtn">또 만나요 파일 선택</button><button type="button" class="soft small" id="chooseClockoutBtn">퇴근하겠습니다 파일 선택</button>
      </div>
@@ -390,8 +401,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
  #homePage .home-music{flex:0 0 auto;margin:0;padding:8px 9px}
  #homePage .home-music .closing-music{margin:0;padding:0;border:0;background:transparent}
 }
-#homePage .closing-date-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11px;color:var(--muted)}
-#homePage .closing-date-row input{width:auto;min-width:130px;max-width:180px;padding:5px 7px;font-size:11px;margin:0}
+#homePage .closing-weekdays{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+#homePage .weekday-caption{white-space:nowrap}
+#homePage .weekday-options{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#homePage .weekday-options label{display:flex;align-items:center;gap:2px;padding:3px 5px;border:1px solid #dce7df;border-radius:6px;background:#fff;color:#33443a;cursor:pointer}
+#homePage .weekday-options input{width:13px;height:13px;margin:0;accent-color:#16834b}
 #homePage .home-music .music-file-row{gap:5px;flex-wrap:wrap;margin-top:5px}
 #homePage .home-music .music-file-row button{flex:1 1 0;white-space:nowrap;padding:6px 7px;font-size:10px}
 #homePage .home-music .music-controls{gap:5px;margin-top:5px;flex-wrap:nowrap}
@@ -638,9 +652,12 @@ if ('serviceWorker' in navigator) {
  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
  async function putTrack(key,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({blob:file,name:file.name},key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
  async function getTracks(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),st=tx.objectStore(STORE),out={};for(const k of Object.keys(names)){const q=st.get(k);q.onsuccess=()=>out[k]=q.result||null;}tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=()=>{db.close();reject(tx.error)}})}
- function refreshStatus(){status.textContent='20:50 또 만나요 · 21:00 퇴근하겠습니다';}
- const datePicker=$id('closingMusicDate');
- if(datePicker){const now=new Date();datePicker.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');datePicker.addEventListener('change',()=>{if(!datePicker.value)return;const [y,m,d]=datePicker.value.split('-').map(Number);status.textContent='선택 날짜 · '+new Date(y,m-1,d).toLocaleDateString('ko-KR')+' · 20:50 / 21:00';});}
+ const weekdayChecks=[...document.querySelectorAll('.closing-day')];
+ const WEEKDAY_KEY='storeClosingMusicWeekdaysV1';
+ function getEnabledDays(){try{const saved=JSON.parse(localStorage.getItem(WEEKDAY_KEY));return Array.isArray(saved)?saved.map(Number):[0,1,2,3,4,5,6]}catch(e){return [0,1,2,3,4,5,6]}}
+ let enabledDays=getEnabledDays();
+ weekdayChecks.forEach(cb=>{cb.checked=enabledDays.includes(Number(cb.value));cb.addEventListener('change',()=>{enabledDays=weekdayChecks.filter(x=>x.checked).map(x=>Number(x.value));localStorage.setItem(WEEKDAY_KEY,JSON.stringify(enabledDays));refreshStatus();});});
+ function refreshStatus(){const labels=['일','월','화','수','목','금','토'];const days=labels.filter((_,i)=>enabledDays.includes(i)).join('·');status.textContent='20:50 또 만나요 · 21:00 퇴근하겠습니다 · '+(days?'요일 '+days:'자동재생 요일 없음');}
  async function load(){try{tracks=await getTracks();refreshStatus()}catch(e){status.textContent='음악 저장을 사용할 수 없어';console.error(e)}}
  async function choose(key,inputId){$id(inputId).click();}
  async function onFile(key,file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.mp3$/i.test(file.name)){alert('MP3 음악 파일을 선택해 줘.');return}try{await putTrack(key,file);tracks[key]={blob:file,name:file.name};refreshStatus();status.textContent=names[key]+' 저장 완료';}catch(e){alert('음악 파일 저장에 실패했어. 저장 공간을 확인해 줘.');console.error(e)}}
@@ -658,6 +675,7 @@ if ('serviceWorker' in navigator) {
  function checkClosingSchedule(){
   const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const minute=d.getHours()*60+d.getMinutes();
+  if(!enabledDays.includes(d.getDay()))return;
   if(minute>=20*60+50&&minute<20*60+53&&firedDay.farewell!==day){firedDay.farewell=day;play('farewell');}
   if(minute>=21*60&&minute<21*60+3&&firedDay.clockout!==day){firedDay.clockout=day;play('clockout');}
  }

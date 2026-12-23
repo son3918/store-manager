@@ -1,4 +1,4 @@
-const CACHE_NAME = 'store-manager-shell-v5';
+const CACHE_NAME = 'store-manager-shell-v6';
 const APP_SHELL = ['./', './index.html', './kitchen.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
