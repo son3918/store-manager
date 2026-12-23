@@ -151,6 +151,9 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   #homePage .home-bookings { flex:1 1 0; min-height:0; overflow:auto; margin:0; }
   #homePage .home-attendance { flex:0 0 auto; margin:0; }
   #homePage .home-chat { flex:1 1 0; min-height:150px; overflow:hidden; margin:0; }
+  #homePage .home-chat { display:flex; flex-direction:column; }
+  #homePage .home-chat .chat-panel { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; }
+  #homePage .home-chat .chat-messages { flex:1 1 auto; height:auto; min-height:100px; max-height:none; }
   #homePage .home-chat .chat-messages { height:clamp(130px,22vh,260px); max-height:none; }
   #homePage .home-music { flex:0 0 auto; margin:0; padding:9px 11px; }
   #homePage .home-music .closing-music { margin:0; padding:0; border:0; background:transparent; }
@@ -202,9 +205,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
    </div>
    <div class="panel home-music">
     <div class="closing-music">
-     <div class="row between music-title-row"><b>🎵 마감 음악</b><span id="closingMusicStatus" class="small muted">20:50 또 만나요 · 20:55 퇴근하겠습니다</span></div>
+     <span id="closingMusicStatus" class="hidden" aria-hidden="true">20:50 또 만나요 · 20:55 퇴근하겠습니다</span>
      <div class="closing-weekdays" aria-label="마감음악 자동재생 요일">
-      <span class="weekday-caption">자동재생 요일</span>
       <div class="weekday-options">
        <label><input type="checkbox" class="closing-day" value="1" checked>월</label>
        <label><input type="checkbox" class="closing-day" value="2" checked>화</label>
@@ -219,7 +221,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
       <button type="button" class="soft small" id="chooseFarewellBtn">또 만나요 파일 선택</button><button type="button" class="soft small" id="chooseClockoutBtn">퇴근하겠습니다 파일 선택</button>
      </div>
      <div class="row music-controls">
-      <button type="button" class="primary small" id="playFarewellBtn">▶ 또 만나요</button><button type="button" class="primary small" id="playClockoutBtn">▶ 퇴근하겠습니다</button><button type="button" class="danger small" id="stopClosingBtn">■ 정지</button>
+      <button type="button" class="primary small" id="playFarewellBtn">▶ 20:50 재생</button><button type="button" class="primary small" id="playClockoutBtn">▶ 20:55 재생</button><button type="button" class="danger small" id="stopClosingBtn">■ 정지</button>
      </div>
      <input id="farewellFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
      <input id="clockoutFileInput" type="file" accept="audio/mpeg,.mp3,audio/*" class="hidden">
